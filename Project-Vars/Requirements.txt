@@ -1,0 +1,7 @@
+This porject should be using Python 3.14
+WSL enviroments on linux
+
+Group assigned tasks 
+Michael do 4 & 5 AI agents
+Aaron do 3 & 6 Web applications
+Malakai do 1 & 2 SQL database
