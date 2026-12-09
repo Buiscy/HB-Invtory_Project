@@ -1,0 +1,3 @@
+Users - id, username(unique), branch(foreign id)
+Branches - id, name
+Stock, branch(foreign id), product id(foreign id/api), stock
