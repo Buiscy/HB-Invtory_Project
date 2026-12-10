@@ -1,3 +1,4 @@
 sqlalchemy
 mysql-server
 mysqlclient
+requests
