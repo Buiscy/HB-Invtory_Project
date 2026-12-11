@@ -2,3 +2,4 @@ sqlalchemy
 mysql-server
 mysqlclient
 requests
+argon2-cffi

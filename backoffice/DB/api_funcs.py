@@ -30,6 +30,13 @@ def get_products_json():
     return items
 
 
+def create_prod_id_list():
+    products_by_id = {prod["id"]: prod["name"]
+                      for prod in get_products_json()}
+    # use: prod_name = products_by_id.get(item.prod_id, "")
+    return products_by_id
+
+
 if __name__ == "__main__":
     data = get_products_json()
     for o in data:

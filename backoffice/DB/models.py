@@ -1,7 +1,8 @@
 #!/usr/bin/python3
 """create models for db"""
 
-from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint
+from sqlalchemy import CheckConstraint, Column, Integer
+from sqlalchemy import String, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
@@ -17,8 +18,18 @@ class User(Base):
         unique=True,
         primary_key=True,
         nullable=False)
-    username = Column(String(128), unique=True, nullable=False)
-    branch_id = Column(Integer, ForeignKey('branches.id'), nullable=False)
+    name = Column(String(128), unique=True, nullable=False)
+    branch_id = Column(Integer, ForeignKey('branches.id'))
+    password_hash = Column(String(255), nullable=False)
+    status = Column(String(20), default='active', nullable=False)
+    role = Column(String(20), default='common', nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('active', 'inactive')",
+            name="check_user_status"),
+        CheckConstraint("role IN ('admin', 'common')", name="check_user_role"),
+    )
 
 
 class Branch(Base):
