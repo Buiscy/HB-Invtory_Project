@@ -16,15 +16,29 @@ async function login_attempt(event){
     log_status_display(2);
     const login_result = await payload(user, password);
     
+    //checking login results
     if (login_result.ok){
         log_status_display(3);
+
+        if(login_result.role === "admin"){
+            console.log("Admin workspace");
+            window.location.href = "admin.html"
+        }
+        else if(login_result.role === "user"){
+            console.log("User workspace");
+            window.location.href = "user.html"
+        };
+
+
     }   else {
         log_status_display(4);
+
     };
 
 
 }
 
+//for updating login status display quickly in a call
 function log_status_display(type){
     if(type === 1){
         status_login.textContent = "Please fill all fields";
@@ -40,11 +54,14 @@ function log_status_display(type){
     }
 }
 
+
+//server payloading function to check infomation
 async function payload (user, password){
     const credentials = {
         username: user,
         password: password
     };
+    //to send payloaded credentials to server
     const server_payload = await fetch("/location", {
         method: "POST",
         headers: {
@@ -53,15 +70,21 @@ async function payload (user, password){
         body: JSON.stringify(credentials)
     });
 
+    //check return is not false
     if (!server_payload.ok) {
         return {
             ok: false,
             status: server_payload.status
         }
     }
-    const attempt = server_payload;
-
-    return attempt;
+    //gather both returned role and user as well as server status to confirm.
+    const attempt = await server_payload.json();
+    return {
+        ok: server_payload.ok,
+        status: server_payload.status,
+        role: attempt.role,
+        user: attempt.user
+    };
 
 }
 
