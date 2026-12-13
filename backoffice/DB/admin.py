@@ -24,7 +24,7 @@ def login(session):
     while True:
         username = input("Username: ")
         password = input("password: ")
-        user = session.scalar(select(User).where(User.name == username))
+        user = get_user(session, username)
         if not user:
             print("Invalid username or password")
         elif check_password(user, password):
@@ -34,3 +34,7 @@ def login(session):
                 print("User is deactivated")
         else:
             print("Invalid username or password")
+
+
+def get_user(session, name):
+    return session.scalar(select(User).where(User.name == name))
