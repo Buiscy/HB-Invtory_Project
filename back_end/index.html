@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+
+<html lang="en" dir="ltr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+        <title>Homepage - HBntory</title>
+        <meta name="description" content="HBntory is a digital stock platform">
+        <link rel="stylesheet" href="Styles/style.css">
+        <link rel="icon" type="image/x-icon" href="Styles/favicon.ico">
+        <link rel="icon" type="image/png" href="Styles/favicon.png">
+        <script src="script.js" defer></script>
+    </head>
+
+    <body>
+        <header>
+            <div class="over-heading">
+                <h1>HBntory Manager</h1>
+                <p>Internal Inventory Management system</p>
+            </div>
+        </header>
+        <hr>
+
+        <main>
+            <section>
+                <h2>Welcome user</h2>
+                <p>Please sign-in to access workspace</p>
+            </section>
+            <form id="login" method="post">
+
+                <label for="user">Username: </label>
+                <input type="text" id="user" name="username" required autocomplete="username">
+
+                <label for="pass">password: </label>
+                <input type="password" id="pass" name="password" required autocomplete="current-password">
+
+                <button type="submit">Sign in</button>
+
+            </form>
+            <div>
+                <h3 id="log_stat"></h3>
+            </div>
+        </main>
+
+        <hr>
+        <footer>
+            <div>
+                <h3>HBntory</h3>
+                <p>Authorized personnel only</p>
+            </div>
+        </footer>
+    </body>
+
+</html>
