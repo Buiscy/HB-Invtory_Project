@@ -24,7 +24,7 @@ async function login_attempt(event){
             console.log("Admin workspace");
             window.location.href = "admin.html"
         }
-        else if(login_result.role === "user"){
+        else if(login_result.role === "common"){
             console.log("User workspace");
             window.location.href = "user.html"
         };

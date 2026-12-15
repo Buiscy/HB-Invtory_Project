@@ -6,10 +6,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <title>admin - HBntory</title>
         <meta name="description" content="HBntory is a digital stock platform">
-        <link rel="stylesheet" href="Styles/style.css">
+        <link rel="stylesheet" href="Styles/styles.css">
         <link rel="icon" type="image/x-icon" href="Styles/favicon.ico">
         <link rel="icon" type="image/png" href="Styles/favicon.png">
-        <script src="script.js" defer></script>
+        <script src="Scripts/Admin.js" defer></script>
     </head>
 
     <body>
@@ -19,4 +19,91 @@
                 <p>Internal Inventory Management system</p>
             </div>
         </header>
+
+
         <hr>
+
+
+        <main>
+            <table>
+                <caption>
+                    <div class="Table-header">
+                        Registered Users
+                    </div>
+                </caption>
+
+                <thead class="table-col-headings">
+                     <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Username</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Branch</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="User_table">
+                    <tr>
+                        <th scope="row">1</th>
+                        <td>Test</td>
+                        <td>Test</td>
+                        <td>Test</td>
+                        <td>Test</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+
+            <hr>
+
+
+            <section>
+                <h2>User creation</h2>
+                <p>Assign Username, Password and working branch</p>
+            
+                <form id="creation" method="post">
+
+                    <label for="user">Username: </label>
+                    <input type="text" id="user" name="username" required autocomplete="username">
+
+                    <label for="pass">password: </label>
+                    <input type="password" id="pass" name="password" required autocomplete="new-password">
+
+                    <label for="branch">Assign Branch:</label>
+                    <select id="branch" name="select_branch" required>
+                        <option value="" disabled selected>Please select a branch</option>
+                        <option value="1">Test</option>
+                    </select>
+
+                    <button type="submit">Create User</button>
+
+                </form>
+            </section>
+
+            <hr>
+
+
+            <h2>Manage Existing User</h2>
+            <form id="user-select">
+                <label for="exist_user"></label>
+                <select id="exist_user" name="existing_user" required>
+                    <option value="" disabled selected>please select existing user...</option>
+                    <option value="1">Test</option>
+                </select>
+            </form>
+
+        </main>
+
+
+        <hr>
+
+
+        <footer>
+            <div>
+                <h3>HBntory</h3>
+                <p>Authorized personnel only</p>
+            </div>
+        </footer>
+    </body>
+
+</html>
