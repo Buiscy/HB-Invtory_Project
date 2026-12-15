@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 from sqlalchemy.orm import Session
 from sqlalchemy import create_engine, select
-from backoffice.DB.models import Base, Branch, Product
+from models import Base, Branch, StockItem
 from backoffice.DB.api_funcs import create_prod_id_list
 
 
@@ -10,7 +10,7 @@ def print_all_stock(session):
     for branch in session.scalars(select(Branch)):
         print(f"   {branch.id}: {branch.name}\n---Products---")
         products_by_id = create_prod_id_list()
-        for item in session.scalars(select(Product)):
+        for item in session.scalars(select(StockItem)):
             prod_name = products_by_id.get(item.prod_id, "")
             print(
                 f"      ID: {
@@ -33,8 +33,8 @@ def change_stock(session, branch, id, new_val):
 
 def get_product_stock_across_branches(session, id):
     item = session.scalar(
-        select(Product).where(
-            Product.id == id))
+        select(StockItem).where(
+            StockItem.prod_id == id)).all()
     if not item:
         print("Invalid item")
     else:
@@ -42,9 +42,9 @@ def get_product_stock_across_branches(session, id):
 
 
 def get_branch_stock(session, branch):
-    stmt = select(Product)
+    stmt = select(StockItem)
     if branch:
-        stmt = stmt.where(Product.branch_id == branch)
+        stmt = stmt.where(StockItem.branch_id == branch)
     item = session.scalars(stmt)
     if not item:
         print("Invalid item")
@@ -53,11 +53,11 @@ def get_branch_stock(session, branch):
 
 
 def get_item(session, branch, id):
-    stmt = select(Product)
+    stmt = select(StockItem)
     if id:
-        stmt = stmt.where(Product.id == id)
+        stmt = stmt.where(StockItem.prod_id == id)
     if branch:
-        stmt = stmt.where(Product.branch_id == branch)
+        stmt = stmt.where(StockItem.branch_id == branch)
     item = session.scalar(stmt)
     if not item:
         print("Invalid item")
@@ -72,7 +72,4 @@ if __name__ == "__main__":
     Base.metadata.create_all(db_engine)
 
     session = Session(db_engine)
-    item: Product = get_item(session, active_branch, 5)
-    print(item.stock)
-    change_stock(session, active_branch, 5, 20)
-    print(item.stock)
+    print_all_stock(session)

@@ -45,7 +45,7 @@ class Branch(Base):
     name = Column(String(128), unique=True, nullable=False)
 
 
-class Product(Base):
+class StockItem(Base):
     """Stock for mysql db"""
 
     __tablename__ = "stock"
@@ -63,4 +63,5 @@ class Product(Base):
 
     __table_args__ = (
         UniqueConstraint('prod_id', 'branch_id', name='uq_prod'),
+        CheckConstraint("stock >= 0", name="ck_stock_nonneg")
     )

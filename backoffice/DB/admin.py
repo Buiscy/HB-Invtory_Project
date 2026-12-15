@@ -2,12 +2,16 @@ from sqlalchemy import select
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError, InvalidHashError
 from models import User
+
+
 ph = PasswordHasher()
 
 
+_DUMMY_HASH = ph.hash("dummy-password-for-timing")
+
+
 def hash_password(password):
-    hashed_pswd = ph.hash(password)
-    return hashed_pswd
+    return ph.hash(password)
 
 
 def check_password(user, password: str) -> bool:
@@ -20,20 +24,17 @@ def check_password(user, password: str) -> bool:
     return True
 
 
-def login(session):
-    while True:
-        username = input("Username: ")
-        password = input("password: ")
-        user = get_user(session, username)
-        if not user:
-            print("Invalid username or password")
-        elif check_password(user, password):
-            if user.status == 'active':
-                return user
-            else:
-                print("User is deactivated")
-        else:
-            print("Invalid username or password")
+def authenticate(session, name, password):
+    user = get_user(session, name)
+    if user is None:
+        try:
+            ph.verify(_DUMMY_HASH, password)
+        except VerifyMismatchError:
+            pass
+        return None
+    if not check_password(user, password) or user.status != "active":
+        return None
+    return user
 
 
 def get_user(session, name):

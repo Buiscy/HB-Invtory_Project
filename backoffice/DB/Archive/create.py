@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 from sqlalchemy import select, text
-from models import Branch, Product, User
-from api_funcs import get_products_json
+from models import Branch, StockItem, User
+from product_mcp_server.server.server import list_products
 from admin import hash_password
 
 
@@ -10,17 +10,16 @@ def create_branch(session, name):
     if not new_branch:
         new_branch = Branch(name=name)
         session.add(new_branch)
-        session.commit()
 
-    for item in get_products_json():
+    for item in list_products()["products"]:
         new_prod = session.scalar(
-            select(Product).where(
-                Product.prod_id == item["id"],
-                Product.branch_id == new_branch.id))
+            select(StockItem).where(
+                StockItem.prod_id == item["id"],
+                StockItem.branch_id == new_branch.id))
         if not new_prod:
-            new_prod = Product(prod_id=item["id"], branch_id=new_branch.id)
+            new_prod = StockItem(prod_id=item["id"], branch_id=new_branch.id)
             session.add(new_prod)
-        session.commit()
+    session.commit()
 
 
 def create_user(session, name, password, role='common'):
