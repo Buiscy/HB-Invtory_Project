@@ -25,7 +25,7 @@ def get_products_json():
     if _cache["data"] is None or time.time() - _cache["ts"] > CACHE_TTL:
         try:
             result = list_products()
-            if "products" not in result:  # on failure the tool returns an error dict
+            if "products" not in result:
                 raise RuntimeError(result)
             _cache["data"] = result["products"]
         except Exception as exc:
