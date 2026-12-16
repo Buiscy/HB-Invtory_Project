@@ -39,7 +39,7 @@ function log_out_now () {
     sessionStorage.removeItem("token");
     window.location.href = "index.html"
 }
-logout.addEventListener("click", log_out_now)
+
 
 async function verify_token(token) {
     const server_response = await fetch("http://localhost:8000/me", {
@@ -94,6 +94,32 @@ async function fetch_data() {
     return true;
 }
 
+async function send_data(id, payload) {
+
+    if (session === null) {
+        log_out_now();
+        return false;
+    }
+
+    const endpoint = "http://localhost:8000/stock/" + id + "/adjust";
+
+    const server_response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer " + session,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    });
+
+    if (!server_response.ok) {
+        const error_data = await server_response.json();
+        console.error("Adjustment failed:", error_data.detail);
+        return false;
+    }
+    return true;
+}
+
 //populating stock table
 function populate_table() {
     
@@ -139,6 +165,63 @@ function populate_products() {
     }
 }
 
+async function check_stock (event) {
+    event.preventDefault();
+
+    const selected_id = Number(check_product.value);
+    if (!(await fetch_data())) {
+        stock_result.textContent = "Unable to update current stock";
+        return;
+    }
+    populate_table();
+
+    const found_product = data_cache.stock.find(
+    product => product.id === selected_id
+    );
+    if (found_product !== undefined) {
+        stock_result.textContent = found_product.name +
+            ": " + found_product.stock + " units available.";
+    }
+    else {
+        stock_result.textContent = "Product not found";
+    }
+}
+
+async function adjust_stock(event) {
+    event.preventDefault();
+    
+    const selected_id = Number(adjust_product.value);
+    const quantity = Number(stock_quantity.value);
+    const action = event.submitter.value;
+    let delta;
+
+
+
+    if (action === "add") {
+        delta = quantity;
+    }
+    else if (action === "remove"){
+        delta = -quantity;
+    }
+    else {
+        console.log("How the hell did you trigger this?")
+        return;
+    }
+    const payload = {
+        delta: delta
+    };
+    if (await send_data(selected_id, payload)) {
+        adjust_result.textContent = "Stock Adjustment Completed"
+    }
+    else {
+        adjust_result.textContent = "Issue with Adjustment"
+    }
+
+    if (await fetch_data()) {
+        populate_table();
+    }
+
+}
 
 
 async function page_start() {
@@ -170,6 +253,11 @@ async function page_start() {
         assigned_branch.textContent = "Unknown branch";
     }
     populate_table();
+    populate_products();
 }
+
+adjust_form.addEventListener("submit", adjust_stock);
+logout.addEventListener("click", log_out_now)
+check_form.addEventListener("submit", check_stock);
 
 page_start();

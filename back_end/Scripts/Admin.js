@@ -280,6 +280,12 @@ async function send_data(operation, payload) {
     }
 
     console.log("Operation successful:", operation);
+
+     if (await fetch_data()) {
+        populate_table();
+        reassign_user();
+     }
+
     return true;
     
 }
