@@ -362,6 +362,7 @@ template {
     --color_third: #353D9C;
     --color_heading_text: #218BB5;
     --backdrop-color: #D5E0E3;
+    --button-color: #9BBFEB;
 
 
     --text_weight_bold: 700;
@@ -395,4 +396,30 @@ table {
 th, td {
     padding: 16px 32px;
     text-align: left;
+}
+
+.direct_to_front {
+
+}
+.direct_to_front a {
+  display: inline-block;
+  background-color: var(--button-color);
+  padding: 8px;
+  border: 32px;
+  border-radius: 12px;
+  text-decoration: none;
+  box-shadow: 2px 4px 6px 2px rgba(0, 0, 0, 0.25),
+          inset 2px 4px 6px -2px rgba(240, 239, 239, 0.822);
+}
+
+a:visited {
+  color:inherit;
+}
+.direct_to_front a:hover {
+  text-decoration: underline;
+}
+.direct_to_front a:active {
+  text-decoration: underline;
+  box-shadow: 2px 4px 6px -2px rgba(0, 0, 0, 0.25),
+          inset 2px 4px 6px -2px rgba(240, 239, 239, 0.822);
 }
