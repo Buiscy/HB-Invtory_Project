@@ -24,10 +24,10 @@ async function get_query(event) {
 async function get_response(passed) {
     const ai_tag = "Agent received: ";
     const payload = {
-                query: passed
+                question: passed
             };
 
-    const server_response = await fetch("/query", {
+    const server_response = await fetch("http://127.0.0.1:5002/api/v1/query", {
         method: "POST",
         headers: {
             "content-type": "application/json"
