@@ -20,15 +20,18 @@
             </div>
         </header>
         <hr>
-        <main>
-            <div class ="User_container">
-                <h3>Assigned Branch:<span id="assigned_branch">test</span></h3>
-                <h4>Role:<span class="role" id="role">test</span></h4>
-                <p>logged in as:<span id="current_user">test</span></p>
-            </div>
+
+    <main>
+        <div class="User_container">
+            <h3>Assigned Branch: <span id="assigned_branch"></span></h3>
+            <h4>Role: <span class="role" id="role"></span></h4>
+            <p>Logged in as: <span id="current_user"></span></p>
+        </div>
+
         <hr>
+
         <table>
-            <caption> current Inventory</caption>
+            <caption>Current Inventory</caption>
             <thead class="table-col-headings">
                 <tr>
                     <th scope="col">Product ID</th>
@@ -37,27 +40,57 @@
                 </tr>
             </thead>
             <tbody id="user_table">
-                <tr>
-                    <th scope="row">1</th>
-                    <td>Test</td>
-                    <td>Test</td>
-                    <td>Test</td>
-                </tr>
             </tbody>
         </table>
 
         <hr>
-        <h3>Check Product Stock</h3>
-        <form id="Check_stock">
 
-        </form>
+        <section>
+            <h3>Check Product Stock</h3>
 
-        </main>
+            <form id="Check_stock">
+                <label for="check_product">Select Product:</label>
+                <select id="check_product" required>
+                    <option value="" disabled selected>Select product</option>
+                </select>
+
+                <button type="submit">Check Stock</button>
+            </form>
+
+            <p id="stock_result"></p>
+        </section>
+
+        <hr>
+
+        <section>
+            <h3>Manage Product Stock</h3>
+
+            <form id="adjust_stock">
+                <label for="adjust_product">Select Product:</label>
+                <select id="adjust_product" required>
+                    <option value="" disabled selected>Select product</option>
+                </select>
+
+                <label for="stock_quantity">Quantity:</label>
+                <input type="number" id="stock_quantity"
+                    min="1" step="1" required>
+
+                <button type="submit" value="add">Add Stock</button>
+                <button type="submit" value="remove">Remove Stock</button>
+            </form>
+
+            <p id="adjust_result"></p>
+        </section>
+    </main>
+
         <hr>
         <footer>
             <div>
                 <h3>HBntory</h3>
                 <p>Authorized personnel only</p>
+            </div>
+            <div class="log_out_button">
+                <button type="button" id="log_out">Log Out</button>
             </div>
         </footer>
 

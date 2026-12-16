@@ -32,9 +32,14 @@ const branch_reassign = document.getElementById("branch_change");
 const user_reassign = document.getElementById("exist_user");
 const password_reassign = document.getElementById("password_change");
 
+//buttons
+const logout = document.getElementById("log_out");
+
 //data fetch
 let data_cache = null
 
+//token
+const session = sessionStorage.getItem("token");
 
 
 function reveal_options(event) {
@@ -112,6 +117,7 @@ function populate_table() {
     console.log(data.users);
     console.log(data.branch);
 }
+
 //Assignments
 function assign_branch () {
     const data = data_cache;
@@ -125,6 +131,7 @@ function assign_branch () {
         branch_assign.appendChild(branch_id)
     }
 }
+
 function assign_user (event) {
     //username creation function
     event.preventDefault();
@@ -154,6 +161,7 @@ function populate_reassign_branch () {
         branch_reassign.appendChild(branch_id);
     }
 }
+
 function reassign_branch (event) {
     event.preventDefault();
 
@@ -179,6 +187,7 @@ function reassign_user () {
         user_reassign.appendChild(user_id)
     }
 }
+
 function reassign_password (event) {
     event.preventDefault();
 
@@ -192,6 +201,7 @@ function reassign_password (event) {
 
     send_data("change_pass", payload);
 }
+
 function set_status(event) {
     event.preventDefault();
     const user_id = Number(user_reassign.value);
@@ -216,36 +226,117 @@ function set_status(event) {
 //REST data functions
 async function send_data(operation, payload) {
 
-    
-        const json_data = JSON.stringify(payload)
-        const received_data = JSON.parse(json_data)
-
-
+    if (session === null) {
+        log_out_now();
+        return;
+    }
+    let endpoint;
+    let method;
+    let body;
         //simulating backend
         if (operation === "new_user") {
-            console.log(received_data.name);
-            console.log(received_data.password);
-            console.log(received_data.branch_id);
+            endpoint = "http://localhost:8000/users";
+            method = "POST"
+            body = {
+                name: payload.name,
+                password: payload.password,
+                branch_id: payload.branch_id
+            }
         }
         else if (operation === "change_pass") {
-            console.log(received_data.user_id);
-            console.log(received_data.password);
+            endpoint = "http://localhost:8000/users/" + payload.user_id;
+            method = "PATCH"
+            body = {
+                password: payload.password
+            }
         }
         else if (operation === "change_branch") {
-            console.log(received_data.user_id);
-            console.log(received_data.branch_id);
+            endpoint = "http://localhost:8000/users/" + payload.user_id;
+            method = "PATCH"
+            body = {
+                branch_id: payload.branch_id
+            }
         }
         else if (operation === "change_status") {
-            console.log(received_data.user_id);
-            console.log(received_data.status);
+            endpoint = "http://localhost:8000/users/" + payload.user_id;
+            method = "PATCH"
+            body = {
+                status: payload.status
+            }
         }
+    const server_response = await fetch(endpoint, {
+        method: method,
+        headers: {
+        "Authorization": "Bearer " + session,
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+    });
+
+    if (!server_response.ok) {
+    const error_data = await server_response.json();
+    console.error("Operation failed:", error_data.detail);
+    return false;
+    }
+
+    console.log("Operation successful:", operation);
+    return true;
+    
 }
 
 async function fetch_data() {
 
-    const fetch_users = await fetch("Scripts/Test%20Json/Test.json");
-    data_cache = await fetch_users.json();
+    const fetch_users = await fetch("http://localhost:8000/users", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + session
+        }
+    });
+        const fetch_branches = await fetch("http://localhost:8000/branches", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + session
+        }
+    });
 
+    if (!fetch_branches.ok || !fetch_users.ok) {
+        console.error("failed retrieval");
+        return false;
+    }
+    else {
+        const users = await fetch_users.json();
+        const branches = await fetch_branches.json();
+        data_cache = {
+            users: users,
+            branch: branches
+        };
+        return true;
+    }
+
+}
+async function verify_token(token) {
+    const server_response = await fetch("http://localhost:8000/me", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    });
+    if (!server_response.ok) {
+        return false;
+    }
+    const user_data = await server_response.json();
+    
+    if (user_data.role === "admin") {
+        return true;
+    }
+    else {
+        return false;
+    }
+}
+
+function log_out_now () {
+    sessionStorage.removeItem("token");
+    window.location.href = "index.html"
 }
 
 user_reassign.addEventListener("change", reveal_options);
@@ -255,12 +346,30 @@ password_option.addEventListener("click", reveal_options);
 branch_option.addEventListener("click", reveal_options);
 password_form.addEventListener("submit", reassign_password);
 branch_form.addEventListener("submit", reassign_branch);
-status_active.addEventListener("click", set_status)
-status_inactive.addEventListener("click", set_status)
+status_active.addEventListener("click", set_status);
+status_inactive.addEventListener("click", set_status);
+logout.addEventListener("click", log_out_now)
+
 
 
 async function page_start() {
-    await fetch_data();
+    
+    console.log("admin startup begining, checking token")
+    if (session === null) {
+        console.log("Token does not exist");
+    }
+    else {
+        console.log("token exists:", session !== null);
+    }
+
+    if (session === null || !(await verify_token(session))) {
+        log_out_now();
+        return;
+    }
+
+    if (!(await fetch_data())) {
+    return;
+    }
     populate_table();
     populate_reassign_branch();
     assign_branch();

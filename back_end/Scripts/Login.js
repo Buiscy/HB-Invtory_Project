@@ -18,18 +18,25 @@ async function login_attempt(event){
     
     //checking login results
     if (login_result.ok){
-        log_status_display(3);
+        const user_results = await get_user(login_result.token);
 
-        if(login_result.role === "admin"){
-            console.log("Admin workspace");
-            window.location.href = "admin.html"
+        if (!user_results.ok) {
+            log_status_display(4);
+            return;
         }
-        else if(login_result.role === "common"){
-            console.log("User workspace");
-            window.location.href = "user.html"
-        };
+        else if (user_results.ok) {
+            sessionStorage.setItem("token", login_result.token);
+            log_status_display(3);
 
-
+            if(user_results.role === "admin"){
+                console.log("Admin workspace");
+                window.location.href = "admin.html"
+            }
+            else if(user_results.role === "common"){
+                console.log("User workspace");
+                window.location.href = "user.html"
+            };
+        }
     }   else {
         log_status_display(4);
 
@@ -57,17 +64,17 @@ function log_status_display(type){
 
 //server payloading function to check infomation
 async function payload (user, password){
-    const credentials = {
+    const credentials = new URLSearchParams({
         username: user,
         password: password
-    };
+    });
     //to send payloaded credentials to server
-    const server_payload = await fetch("/location", {
+    const server_payload = await fetch("http://localhost:8000/auth/login", {
         method: "POST",
         headers: {
-            "content-type": "application/json"
+            "content-type": "application/x-www-form-urlencoded"
         },
-        body: JSON.stringify(credentials)
+        body: credentials
     });
 
     //check return is not false
@@ -82,10 +89,35 @@ async function payload (user, password){
     return {
         ok: server_payload.ok,
         status: server_payload.status,
-        role: attempt.role,
-        user: attempt.user
+        token: attempt.access_token
     };
 
+}
+
+async function get_user(token) {
+    const server_response = await fetch("http://localhost:8000/me", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    });
+    if (!server_response.ok) {
+        return {
+        ok: false,
+        status: server_response.status
+            };
+    }
+    else if (server_response.ok) {
+        const return_payload = await server_response.json();
+        return {
+            ok: server_response.ok,
+            status: server_response.status,
+            id: return_payload.id,
+            role: return_payload.role,
+            name: return_payload.name,
+            branch_id: return_payload.branch_id
+        }
+    }
 }
 
 login.addEventListener("submit", login_attempt);
