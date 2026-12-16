@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <title>user - HBntory</title>
         <meta name="description" content="HBntory is a digital stock platform">
-        <link rel="stylesheet" href="Styles/style.css">
+        <link rel="stylesheet" href="Styles/styles.css">
         <link rel="icon" type="image/x-icon" href="Styles/favicon.ico">
         <link rel="icon" type="image/png" href="Styles/favicon.png">
         <script src="Scripts/User.js" defer></script>
@@ -21,8 +21,37 @@
         </header>
         <hr>
         <main>
+            <div class ="User_container">
+                <h3>Assigned Branch:<span id="assigned_branch">test</span></h3>
+                <h4>Role:<span class="role" id="role">test</span></h4>
+                <p>logged in as:<span id="current_user">test</span></p>
+            </div>
+        <hr>
+        <table>
+            <caption> current Inventory</caption>
+            <thead class="table-col-headings">
+                <tr>
+                    <th scope="col">Product ID</th>
+                    <th scope="col">Product name</th>
+                    <th scope="col">Quantity</th>
+                </tr>
+            </thead>
+            <tbody id="user_table">
+                <tr>
+                    <th scope="row">1</th>
+                    <td>Test</td>
+                    <td>Test</td>
+                    <td>Test</td>
+                </tr>
+            </tbody>
+        </table>
 
-            
+        <hr>
+        <h3>Check Product Stock</h3>
+        <form id="Check_stock">
+
+        </form>
+
         </main>
         <hr>
         <footer>
