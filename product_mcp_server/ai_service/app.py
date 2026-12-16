@@ -3,7 +3,7 @@ import logging
 import sys
 from pathlib import Path
 
-from flask import Flask, jsonify, request
+from flask import Flask, abort, jsonify, request, send_from_directory
 
 # Let Python find the ai_service package when this file is run directly
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -14,6 +14,24 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 
 app = Flask(__name__)
 MAX_QUESTION_LENGTH = 1000
+
+# the Client Web Interface lives in Client_web/ at the repo root ---
+CLIENT_DIR = Path(__file__).resolve().parent.parent.parent / "Client_web"
+ALLOWED_FILES = (".html", ".css", ".js", ".ico", ".png")
+
+
+@app.route("/", methods=["GET"])
+def index():
+    """Serve the chat page."""
+    return send_from_directory(CLIENT_DIR, "index.html")
+
+
+@app.route("/<path:filename>", methods=["GET"])
+def client_files(filename):
+    """Serve the chat page's CSS, JavaScript and images (web files only)."""
+    if not filename.endswith(ALLOWED_FILES):
+        abort(404)
+    return send_from_directory(CLIENT_DIR, filename)
 
 
 @app.route("/health", methods=["GET"])
