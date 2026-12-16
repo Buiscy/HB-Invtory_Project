@@ -14,34 +14,40 @@ async function login_attempt(event){
         return;
     }
     log_status_display(2);
-    const login_result = await payload(user, password);
-    
-    //checking login results
-    if (login_result.ok){
-        const user_results = await get_user(login_result.token);
+    try {
+        const login_result = await payload(user, password);
+        
 
-        if (!user_results.ok) {
-            log_status_display(4);
-            return;
-        }
-        else if (user_results.ok) {
-            sessionStorage.setItem("token", login_result.token);
-            log_status_display(3);
+        //checking login results
+        if (login_result.ok){
+            const user_results = await get_user(login_result.token);
 
-            if(user_results.role === "admin"){
-                console.log("Admin workspace");
-                window.location.href = "admin.html"
+            if (!user_results.ok) {
+                log_status_display(4);
+                return;
             }
-            else if(user_results.role === "common"){
-                console.log("User workspace");
-                window.location.href = "user.html"
-            };
+            else if (user_results.ok) {
+                sessionStorage.setItem("token", login_result.token);
+                log_status_display(3);
+
+                if(user_results.role === "admin"){
+                    console.log("Admin workspace");
+                    window.location.href = "admin.html"
+                }
+                else if(user_results.role === "common"){
+                    console.log("User workspace");
+                    window.location.href = "user.html"
+                };
+            }
+        }   
+        else {
+            log_status_display(4);
         }
-    }   else {
-        log_status_display(4);
-
-    };
-
+    }
+    catch (error) {
+        console.error("Login connection failed:", error)
+        log_status_display(5);
+    }
 
 }
 
@@ -58,6 +64,9 @@ function log_status_display(type){
     }
     if(type === 4){
         status_login.textContent = "Invalid details";
+    }
+    if (type ===5) {
+        status_login.textContent = "Unable to connect to the server. Please try again.";
     }
 }
 

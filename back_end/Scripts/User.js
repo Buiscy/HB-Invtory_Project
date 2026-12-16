@@ -37,20 +37,44 @@ let user_cache = null;
 //Token handling Functions
 function log_out_now () {
     sessionStorage.removeItem("token");
-    window.location.href = "index.html"
+    window.location.href = "login.html"
+}
+function check_auth(response) {
+    if (response.status === 401) {
+        log_out_now();
+        return false;
+    }
+    return true;
 }
 
+async function fetch_get(endpoint, token = session) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+            const response = await fetch(endpoint, {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+            return response;
+        }
+        catch (error) {
+            console.error("Connection failed. Attempt:", attempt)
+        }
+    }
+    return null
+}
 
 async function verify_token(token) {
-    const server_response = await fetch("http://localhost:8000/me", {
-        method: "GET",
-        headers: {
-            "Authorization": "Bearer " + token
-        }
-    });
+    const server_response = await fetch_get("http://localhost:8000/me", token)
+    
+    if (server_response === null) {
+        return undefined;
+    }
     if (!server_response.ok) {
         return null;
     }
+    
     const user_data = await server_response.json();
     
     if (user_data.role === "common") {
@@ -65,20 +89,17 @@ async function verify_token(token) {
 //Data handling
 async function fetch_data() {
 
-    const fetch_branches = await fetch("http://localhost:8000/branches", {
-        method: "GET",
-        headers: {
-            "Authorization": "Bearer " + session
-        }
-    });
+    const fetch_branches = await fetch_get("http://localhost:8000/branches");
 
-    const fetch_stock = await fetch(
-        "http://localhost:8000/branches/" + user_cache.branch_id + "/stock", {
-        method: "GET",
-        headers: {
-            "Authorization": "Bearer " + session
-        }
-    });
+    if (fetch_branches === null || !check_auth(fetch_branches)) {
+    return false;
+    }
+
+    const fetch_stock = await fetch_get("http://localhost:8000/branches/" + user_cache.branch_id + "/stock");
+
+    if (fetch_stock === null || !check_auth(fetch_stock)) {
+        return false;
+    }
 
     if (!fetch_branches.ok || !fetch_stock.ok) {
         console.error("Failed inventory retrieval")
@@ -103,14 +124,27 @@ async function send_data(id, payload) {
 
     const endpoint = "http://localhost:8000/stock/" + id + "/adjust";
 
-    const server_response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-            "Authorization": "Bearer " + session,
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-    });
+    let server_response;
+
+    try {
+        server_response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + session,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+    }
+    catch (error) {
+        console.error("Connection failed:", error);
+        alert("Unable to confirm adjustment. Check current stock before trying again.");
+        return false;
+    }
+
+    if (!check_auth(server_response)) {
+        return false;
+    }
 
     if (!server_response.ok) {
         const error_data = await server_response.json();
@@ -212,14 +246,15 @@ async function adjust_stock(event) {
     };
     if (await send_data(selected_id, payload)) {
         adjust_result.textContent = "Stock Adjustment Completed"
+        if (await fetch_data()) {
+            populate_table();
+        }
     }
     else {
         adjust_result.textContent = "Issue with Adjustment"
     }
 
-    if (await fetch_data()) {
-        populate_table();
-    }
+
 
 }
 
@@ -232,6 +267,10 @@ async function page_start() {
     }
     user_cache = await verify_token(session);
 
+    if (user_cache === undefined) {
+        alert("Unable to connect to the server. Please refresh to try again")
+        return;
+    }
     if (user_cache === null) {
         log_out_now();
         return;

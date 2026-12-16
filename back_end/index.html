@@ -9,47 +9,32 @@
         <link rel="stylesheet" href="Styles/styles.css">
         <link rel="icon" type="image/x-icon" href="Styles/favicon.ico">
         <link rel="icon" type="image/png" href="Styles/favicon.png">
-        <script src="Scripts/Login.js" defer></script>
+        <script src="Scripts/script.js" defer></script>
     </head>
 
     <body>
         <header>
             <div class="over-heading">
-                <h1>HBntory Manager</h1>
-                <p>Internal Inventory Management system</p>
+                <h1>HBntory</h1>
             </div>
         </header>
-        <hr>
+        
+    
 
         <main>
-            <section>
-                <h2>Welcome user</h2>
-                <p>Please sign-in to access workspace</p>
-            </section>
-            <form id="login" method="post">
-
-                <label for="user">Username: </label>
-                <input type="text" id="user" name="username" required autocomplete="username">
-
-                <label for="pass">password: </label>
-                <input type="password" id="pass" name="password" required autocomplete="current-password">
-
-                <button type="submit">Sign in</button>
-
-            </form>
-            <div>
-                <h3 id="log_stat"></h3>
+            <div class="direct_to_front">
+                <a href="guest.html" target="_blank" rel="noopener">Direct to Client</a>
+            </div>
+            <hr>
+            <div class="direct_to_back">
+                <a href="login.html" target="_blank" rel="noopener">Direct to login</a>
             </div>
         </main>
 
         <hr>
         <footer>
             <div>
-                <h3>HBntory</h3>
-                <p>Authorized personnel only</p>
-            </div>
-            <div class="direct_to_front">
-                <a href="../Client_web/index.html" target="_blank" rel="noopener">Direct to Client</a>
+                <h3>Footer</h3>
             </div>
         </footer>
     </body>

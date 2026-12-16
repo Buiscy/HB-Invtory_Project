@@ -233,7 +233,7 @@ async function send_data(operation, payload) {
     let endpoint;
     let method;
     let body;
-        //simulating backend
+        //interchange
         if (operation === "new_user") {
             endpoint = "http://localhost:8000/users";
             method = "POST"
@@ -264,14 +264,27 @@ async function send_data(operation, payload) {
                 status: payload.status
             }
         }
-    const server_response = await fetch(endpoint, {
-        method: method,
-        headers: {
-        "Authorization": "Bearer " + session,
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify(body)
-    });
+    let server_response;
+        try {
+        server_response = await fetch(endpoint, {
+            method: method,
+            headers: {
+            "Authorization": "Bearer " + session,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+        });
+        }
+        catch (error) {
+            console.error("Connection failed:", error);
+            alert("Unable to confirm operation. Check the current data before trying again.");
+            return false;
+            }
+        
+
+    if (!check_auth(server_response)) {
+        return false;
+    }
 
     if (!server_response.ok) {
     const error_data = await server_response.json();
@@ -292,18 +305,16 @@ async function send_data(operation, payload) {
 
 async function fetch_data() {
 
-    const fetch_users = await fetch("http://localhost:8000/users", {
-        method: "GET",
-        headers: {
-            "Authorization": "Bearer " + session
-        }
-    });
-        const fetch_branches = await fetch("http://localhost:8000/branches", {
-        method: "GET",
-        headers: {
-            "Authorization": "Bearer " + session
-        }
-    });
+    const fetch_users = await fetch_get("http://localhost:8000/users");
+
+    if (fetch_users === null || !check_auth(fetch_users)) {
+        return false;
+    }
+        const fetch_branches = await fetch_get("http://localhost:8000/branches");
+
+    if (fetch_branches === null || !check_auth(fetch_branches)) {
+        return false;
+    }
 
     if (!fetch_branches.ok || !fetch_users.ok) {
         console.error("failed retrieval");
@@ -321,15 +332,15 @@ async function fetch_data() {
 
 }
 async function verify_token(token) {
-    const server_response = await fetch("http://localhost:8000/me", {
-        method: "GET",
-        headers: {
-            "Authorization": "Bearer " + token
-        }
-    });
+    const server_response = await fetch_get("http://localhost:8000/me", token);
+
+    if (server_response === null) {
+        return undefined;
+    }
     if (!server_response.ok) {
         return false;
     }
+
     const user_data = await server_response.json();
     
     if (user_data.role === "admin") {
@@ -342,7 +353,32 @@ async function verify_token(token) {
 
 function log_out_now () {
     sessionStorage.removeItem("token");
-    window.location.href = "index.html"
+    window.location.href = "login.html"
+}
+function check_auth(response) {
+    if (response.status === 401) {
+        log_out_now();
+        return false;
+    }
+    return true;
+}
+
+async function fetch_get(endpoint, token = session) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+            const response = await fetch(endpoint, {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+            return response;
+        }
+        catch (error) {
+            console.error("Connection failed. Attempt:", attempt)
+        }
+    }
+    return null
 }
 
 user_reassign.addEventListener("change", reveal_options);
@@ -368,7 +404,19 @@ async function page_start() {
         console.log("token exists:", session !== null);
     }
 
-    if (session === null || !(await verify_token(session))) {
+    if (session === null) {
+    log_out_now();
+    return;
+    }
+
+    const verification = await verify_token(session);
+
+    if (verification === undefined) {
+        alert("Unable to connect to the server. Please refresh to try again.");
+        return;
+    }
+
+    if (verification === false) {
         log_out_now();
         return;
     }
