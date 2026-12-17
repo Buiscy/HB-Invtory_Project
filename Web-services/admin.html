@@ -78,7 +78,7 @@
                     <input type="text" id="user_assignment" name="username" required autocomplete="username">
 
                     <label for="password_assignment">password: </label>
-                    <input type="password" id="password_assignment" name="password" required autocomplete="new-password">
+                    <input type="password" id="password_assignment" name="password" required autocomplete="new-password" minlength="8">
 
                     <label for="branch_assignment">Assign Branch:</label>
                     <select id="branch_assignment" name="select_branch" required>
@@ -117,7 +117,7 @@
                 <h4>Change password</h4>
                     <form id="password_change_form" method="post">
                         <label for="password_change">Password Change</label>
-                        <input type="password" id="password_change" name="new_password" required autocomplete="new-password">
+                        <input type="password" id="password_change" name="new_password" required autocomplete="new-password" minlength="8">
 
                         <button type="submit">Update Password</button>
                     </form>
