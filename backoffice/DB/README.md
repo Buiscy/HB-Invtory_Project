@@ -2,12 +2,16 @@
 
 Back-office inventory system for a multi-branch business. It tracks stock per
 branch, controls who can see and change what, and exposes everything through a
-REST API (FastAPI) for a front end.
+REST API (FastAPI) for the web client in `Web-services/`.
+
+This is the back office section of the HBntory project. For the whole system and
+how to start each part, see the [project README](../../README.md).
 
 Product names, SKUs and prices live in the supplier catalog (the External
 Product API). This project stores only what the catalog does not have:
 **users, branches, and stock counts per branch**, keyed by the catalog's product
 id. Names are looked up over HTTP when needed and cached for 5 minutes.
+
 ```
 Product API (catalog)        --names--> api_funcs.py --+
                                                         +--> api.py (FastAPI) --> front end
@@ -20,23 +24,27 @@ MySQL / MariaDB: users, branches, stock <-- models.py --+
 - MySQL 8.0.16+ or MariaDB 10.2+ (older versions silently ignore the CHECK
   constraints that stop stock going negative)
 - The External Product API, at `PRODUCT_API_URL` (default `http://localhost:5001`).
-  Without it, stock still works but product names are missing
+  It must be running when you run setup, which uses it to find the products to
+  create stock for. Afterwards, without it, stock still works but product names
+  are missing
+- The Python packages in `requirements.txt` in the project root, which is shared
+  by every part of the project
 
 ## Quick start
 
-All commands run from `backoffice/DB/`.
+All commands run from the project root (the folder that contains `backoffice/`).
 
 **1. Virtual environment and dependencies**
 
 ```bash
-python3 -m venv ../../.venv        # project root; run.sh looks here
-source ../../.venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**2. Create `.env`** in the project root, two folders up from here (never commit
-it). The code finds it by searching upward from this folder, so there is
-nothing to configure:
+**2. Create `.env`** in the project root (copy `.env.example`; never commit it).
+The code finds it by searching upward from `backoffice/DB/`, so there is nothing
+to configure. The back office needs these values:
 
 ```
 DATABASE_URL=mysql+pymysql://USER:PASSWORD@127.0.0.1:3306/hbntory
@@ -50,10 +58,11 @@ If the database password contains `@`, `/` or `#`, URL-encode it (`@` becomes `%
 The MySQL user needs permission to create databases, because setup creates
 `hbntory` if it does not exist.
 
-**3. Initialise the database**
+**3. Initialise the database** (the Product API must be running: setup reads the
+product list from it)
 
 ```bash
-python3 setup.py
+python3 backoffice/DB/setup.py
 ```
 
 It asks for the admin password (hidden, typed twice). See
@@ -62,16 +71,17 @@ It asks for the admin password (hidden, typed twice). See
 **4. Start the API**
 
 ```bash
-./run.sh
+./backoffice/DB/run.sh
 ```
 
 The API is at `http://127.0.0.1:8000`. Interactive docs are at `/docs`: click
-**Authorize**, log in, and try any endpoint. Use `PORT=9000 ./run.sh` for another port.
+**Authorize**, log in, and try any endpoint. Use `PORT=9000 ./backoffice/DB/run.sh`
+for another port.
 
 **5. Check that it works**
 
 ```bash
-./smoke_test.sh
+./backoffice/DB/smoke_test.sh
 ```
 
 ## Configuration
@@ -95,8 +105,10 @@ Variables already set in your shell take priority over `.env`.
 
 1. creates the database (MySQL/MariaDB) and tables if they are missing
 2. creates the branches `holb` and `stone` (edit `BRANCHES` in `setup.py`)
-3. creates sample stock: one row per branch per catalog product, with a random
-   quantity from 0 to 100 (always the same numbers on a fresh install)
+3. creates sample stock: one row per branch per product in the Product API's
+   catalog, with a random quantity from 0 to 100 (always the same numbers on a
+   fresh install). If the API cannot be reached, it uses placeholder products 1 to
+   10 instead and tells you; run setup again once the API is up to add the rest
 4. creates one admin user
 
 Existing branches, stock rows and users are never overwritten, so re-running
@@ -163,17 +175,18 @@ Notes:
 - Errors: `401` not logged in or bad credentials, `403` not allowed,
   `404` not found, `422` invalid input, `400` stock would go below zero.
 
-Set the front end's address in `allow_origins` in `api.py` (currently
-`http://localhost:3000`).
+The web client's addresses are listed in `allow_origins` in `api.py` (currently
+`http://localhost:3000` and `http://127.0.0.1:3000`, where `Web-services/run.sh`
+serves it). Add any other address the client is served from.
 
 ## Testing
 
 With the API running:
 
 ```bash
-./smoke_test.sh                        # prompts for the admin password
-ADMIN_PASSWORD=... ./smoke_test.sh
-BASE=http://host:8000 ./smoke_test.sh
+./backoffice/DB/smoke_test.sh                        # prompts for the admin password
+ADMIN_PASSWORD=... ./backoffice/DB/smoke_test.sh
+BASE=http://host:8000 ./backoffice/DB/smoke_test.sh
 ```
 
 It runs around 50 curl checks and prints `PASS` or `FAIL` for each; the exit
@@ -214,20 +227,20 @@ backoffice/DB/
   setup.py          initialise or top up the database (re-runnable)
   run.sh            start the API
   smoke_test.sh     end-to-end checks with curl
-  requirements.txt  dependencies
 ```
 
-Local secrets live in `.env` in the project root (not committed).
+The Python packages are listed in `requirements.txt` in the project root, and
+local secrets live in `.env` there too (not committed).
 
 ## Troubleshooting
 
 | Message | Cause and fix |
 |---|---|
-| `DATABASE_URL is not set` | `.env` is missing, misnamed, or not in the project root (two folders up). Check with `ls -a ../..` |
-| `Unknown database 'hbntory'` | Run `python3 setup.py` before starting the API |
+| `DATABASE_URL is not set` | `.env` is missing, misnamed, or not in the project root. Check with `ls -a` there |
+| `Unknown database 'hbntory'` | Run `python3 backoffice/DB/setup.py` before starting the API |
 | `Access denied` while creating the database | Grant your MySQL user rights: `GRANT ALL ON hbntory.* TO 'user'@'localhost';` (as root) |
 | Every product shows `(removed from catalog)` | The Product API is unreachable. Start it and check `PRODUCT_API_URL` |
-| Smoke test: `Branch N has no stock rows` | Run `python3 setup.py` again |
+| Smoke test: `Branch N has no stock rows` | Run `python3 backoffice/DB/setup.py` again |
 | Smoke test: `command not found` on lines like `BASE = ...` | An editor formatter rewrote the script as Python. Restore the file and turn off format-on-save for shell scripts |
 
 ## Known limits
@@ -236,6 +249,7 @@ Local secrets live in `.env` in the project root (not committed).
   changing `models.py`, recreate the development database (or adopt Alembic).
 - There is no delete endpoint; deactivate users instead. Users cannot change their
   own password yet (an admin does it with `PATCH /users/{user_id}`).
-  `setup.py --reset-admin-password` recovers a lost admin password.
+  `python3 backoffice/DB/setup.py --reset-admin-password` recovers a lost admin
+  password.
 - Product names need the catalog to be reachable at least once. Without it, stock
   still loads but names cannot be shown.
