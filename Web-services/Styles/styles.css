@@ -363,6 +363,11 @@ template {
     --color_heading_text: #218BB5;
     --backdrop-color: #D5E0E3;
     --button-color: #9BBFEB;
+    --chat-background-color: #32363a;
+    --chat-color-human:#215bfa;
+    --chat-color-ai:#0e1936;
+    --chat-text-color-ai:#ffffff;
+    --chat-text-color-human:#000000;
 
 
     --text_weight_bold: 700;
@@ -425,4 +430,43 @@ a:visited {
   text-decoration: underline;
   box-shadow: 2px 4px 6px -2px rgba(0, 0, 0, 0.25),
           inset 2px 4px 6px -2px rgba(240, 239, 239, 0.822);
+}
+
+
+.chat_history {
+  background-color: var(--chat-background-color);
+  padding: 16px;
+  border-radius: 16px;
+  margin: 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 40vh;
+  min-height: 10vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.chat_message {
+  max-width: 70%;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: left;
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+
+}
+
+.chat_message.human {
+background-color: var(--chat-color-human);
+color: var(--chat-text-color-human);
+align-self: flex-end;
+}
+
+.chat_message.ai {
+background-color: var(--chat-color-ai);
+color: var(--chat-text-color-ai);
+align-self: flex-start;
 }

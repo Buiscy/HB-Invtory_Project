@@ -34,7 +34,8 @@ app = FastAPI(title="hbntory", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000",
-                   "http://127.0.0.1:3000"],  # front end's origin
+                   "http://127.0.0.1:3000"
+                   ],  # front end's origin
     allow_methods=["*"],
     allow_headers=["*"],
 )
