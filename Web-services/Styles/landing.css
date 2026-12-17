@@ -1,0 +1,427 @@
+/*
+ * HBntory - landing page
+ * ---------------------------------------------------------------
+ * This stylesheet is a teaching example for index.html.
+ *
+ * Load it AFTER styles.css. The shared stylesheet provides our
+ * colour variables, default fonts and header styling. This file
+ * adds and overrides only what the landing page needs.
+ *
+ * The landing_ prefix helps identify which classes belong to this
+ * page. The body has class="landing_page", so the changes to shared
+ * elements such as the header do not affect other pages.
+ */
+
+/* ===============================================================
+   1. PAGE LAYOUT
+   =============================================================== */
+
+/*
+ * A width of 95% lets the page shrink with the browser.
+ * max-width prevents it growing too wide on a desktop monitor.
+ * margin: 0 auto centres the body inside the existing html gradient.
+ *
+ * We keep min-height instead of height so the page can grow if its
+ * content is taller than the viewport.
+ *
+ * A vertical flex container lets the header, main and footer stack.
+ * Combined with flex: 1 on main, this keeps the footer at the bottom
+ * when there is not much content, WITHOUT using fixed positioning.
+ */
+body.landing_page {
+    width: 95%;
+    max-width: 1180px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background-color: var(--color_third);
+    color: var(--color_first);
+    text-align: left;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/*
+ * Normally width describes only the content box. Padding and borders
+ * can then increase the final size of an element.
+ * border-box makes the declared width include padding and borders.
+ * The descendant selector (*) applies this to everything inside the
+ * landing page, but not to the admin, user, login or guest pages.
+ */
+.landing_page,
+.landing_page * {
+    box-sizing: border-box;
+}
+
+/* ===============================================================
+   2. HEADER
+   =============================================================== */
+
+/*
+ * We reuse your existing Site_header class instead of rebuilding it.
+ * This selector requires Site_header to be inside landing_page.
+ * It is more specific than .Site_header in styles.css, so we only
+ * need to write the properties we actually want to change.
+ */
+.landing_page .Site_header {
+    padding: 16px 28px;
+    gap: 18px;
+}
+
+/*
+ * Set only the width and preserve the original aspect ratio.
+ * The shared CSS sets height: auto and flex-shrink: 0; we retain both.
+ */
+.landing_page .hero_image {
+    width: 96px;
+}
+
+/* Text is aligned with the logo rather than centred within its div. */
+.landing_page .over-heading {
+    text-align: left;
+    min-width: 0;
+}
+
+.landing_page .over-heading h1 {
+    font-size: 1.75rem;
+}
+
+/*
+ * Your shared divider is 320px wide. A fixed width can overflow on a
+ * narrow screen, so width: 100% plus max-width lets it shrink.
+ * The two-value margin sets vertical spacing and removes side margins.
+ */
+.landing_page .header_divider {
+    width: 100%;
+    max-width: 180px;
+    height: 3px;
+    margin: 5px 0;
+}
+
+.landing_page .over-heading p {
+    font-size: 0.875rem;
+    font-weight: var(--text_weight_regular);
+}
+
+/* ===============================================================
+   3. MAIN CONTENT AND INTRODUCTION
+   =============================================================== */
+
+/*
+ * flex: 1 allows main to fill remaining vertical space in the body.
+ * Its max-width keeps the content readable instead of spreading the
+ * cards across the entire monitor.
+ * Padding creates breathing room INSIDE main's edges.
+ */
+.landing_main {
+    flex: 1;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 48px 32px 36px;
+}
+
+.landing_intro {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+/*
+ * Keep your chosen serif title font from styles.css.
+ * rem sizes are relative to the root font size, not the parent.
+ * Heading margins are explicitly set to avoid large browser defaults.
+ */
+.landing_intro h2 {
+    font-size: 2.25rem;
+    line-height: 1.2;
+    margin: 0 0 12px;
+    color: var(--gradient-one);
+}
+
+/*
+ * ch is approximately the width of the font's zero character.
+ * A maximum text width makes a paragraph easier to read on desktops.
+ * It is a flexible limit, not an instruction to force the text to fit
+ * exactly 65 characters per line.
+ */
+.landing_intro p {
+    max-width: 65ch;
+    margin: 0 auto;
+    color: #46566a;
+}
+
+/* ===============================================================
+   4. SERVICE CARDS - CSS GRID
+   =============================================================== */
+
+/*
+ * The parent controls the layout of its direct children (the articles).
+ * repeat(2, ...) creates two equal columns.
+ *
+ * minmax(0, 1fr) gives each column one fraction of the available width.
+ * The minimum of 0 allows columns to shrink even when their contents
+ * would otherwise impose a larger intrinsic minimum width.
+ *
+ * gap is space BETWEEN the cards, unlike padding on the parent.
+ * Grid's default stretch alignment makes cards in one row equal height.
+ */
+.landing_services {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+/*
+ * This is the CHILD's styling, not the grid's styling.
+ * We can also make each child a flex container so the contents of
+ * each card have their own vertical layout.
+ *
+ * The border adds definition; the translucent shadow adds subtle depth.
+ * A shadow does not affect the layout or dimensions of neighbouring cards.
+ */
+.landing_card {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    padding: 26px;
+    background-color: var(--text-color-white);
+    border: 1px solid #d5e0e3;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(29, 56, 89, 0.09);
+}
+
+/*
+ * A small label tells the visitor whether an account is needed.
+ * Use darker amber on white instead of the brighter header gold:
+ * lighter gold works well on navy but is harder to read on white.
+ */
+.landing_access {
+    margin: 0 0 8px;
+    color: #80530b;
+    font-size: 0.875rem;
+    font-weight: var(--text_weight_semibold);
+}
+
+.landing_card h3 {
+    margin: 0 0 10px;
+    font-size: 1.375rem;
+    line-height: 1.3;
+    color: var(--gradient-one);
+}
+
+.landing_description {
+    margin: 0 0 16px;
+    color: #46566a;
+}
+
+/*
+ * Keep a normal HTML list rather than constructing bullets with divs.
+ * Padding on the left leaves enough room for the browser's list markers.
+ * ::marker targets just the bullet itself.
+ */
+.landing_features {
+    margin: 0 0 24px;
+    padding-left: 20px;
+    color: #34465b;
+}
+
+.landing_features li {
+    margin-bottom: 8px;
+}
+
+.landing_features li::marker {
+    color: var(--color_second_off);
+}
+
+/* ===============================================================
+   5. NAVIGATION LINKS STYLED LIKE BUTTONS
+   =============================================================== */
+
+/*
+ * These are still anchors: clicking them navigates to another page.
+ * We style them to look like buttons, without changing their semantics.
+ *
+ * margin-top: auto consumes unused space ABOVE each link in the card's
+ * vertical flex layout. This aligns both links at the bottom even if
+ * one card has slightly more text than the other.
+ *
+ * display: block and text-align: center give the entire action area
+ * a consistent appearance.
+ */
+.landing_link {
+    display: block;
+    margin-top: auto;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background-color: var(--gradient-one);
+    color: var(--text-color-white);
+    font-weight: var(--text_weight_semibold);
+    text-align: center;
+    text-decoration: none;
+
+    /*
+     * List the exact properties that should animate.
+     * This is a CSS transition, NOT JavaScript: the browser interpolates
+     * between the normal and hover states over 160 milliseconds.
+     */
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+/*
+ * :visited is a pseudo-class describing a link's state.
+ * Your shared stylesheet uses a:visited { color: inherit; }.
+ * Repeat the intended colour here so visited links stay readable.
+ */
+.landing_link:visited {
+    color: var(--text-color-white);
+}
+
+/* :hover is applied when a pointing device moves over the link. */
+.landing_link:hover {
+    background-color: var(--color_first);
+    box-shadow: 0 4px 10px rgba(29, 56, 89, 0.18);
+}
+
+/*
+ * A modifier class changes just the colour of the second link.
+ * Both links still share sizing, typography and transitions.
+ * Dark text against amber provides better contrast than white.
+ */
+.landing_link_staff,
+.landing_link_staff:visited {
+    background-color: var(--color_second);
+    color: var(--color_first);
+}
+
+.landing_link_staff:hover {
+    background-color: #e4920d;
+}
+
+/*
+ * Keyboard users must be able to SEE which link has focus.
+ * :focus-visible displays a clear outline when focus indication is
+ * needed (for example, when navigating with the Tab key).
+ * An outline, unlike a border, does not alter layout dimensions.
+ */
+.landing_link:focus-visible {
+    outline: 3px solid var(--gradient-one);
+    outline-offset: 3px;
+}
+
+/* :active applies briefly while a link is being pressed. */
+.landing_link:active {
+    box-shadow: none;
+}
+
+.landing_navigation_note {
+    text-align: center;
+    margin: 12px 0 0;
+    font-size: 0.8125rem;
+    color: #46566a;
+}
+
+/* ===============================================================
+   6. ABOUT SECTION AND FOOTER
+   =============================================================== */
+
+/*
+ * A top border separates sections without requiring another <hr>.
+ * Margin creates external space, padding creates internal space.
+ * Here the whitespace groups the content more gently than a large
+ * horizontal rule stretching across the full page.
+ */
+.landing_about {
+    margin-top: 32px;
+    padding: 24px 0 0;
+    border-top: 1px solid #d5e0e3;
+}
+
+.landing_about h2 {
+    margin: 0 0 10px;
+    color: var(--gradient-one);
+}
+
+.landing_about p {
+    max-width: 80ch;
+    margin: 0 0 10px;
+    color: #46566a;
+}
+
+.landing_about p:last-child {
+    margin-bottom: 0;
+}
+
+.landing_footer {
+    padding: 18px 24px;
+    background-color: var(--gradient-one);
+    color: var(--color_third);
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+.landing_footer p {
+    margin: 0;
+}
+
+/* p + p targets a paragraph immediately following another paragraph. */
+.landing_footer p + p {
+    margin-top: 4px;
+    font-size: 0.8125rem;
+    color: #c6d4e4;
+}
+
+/* ===============================================================
+   7. RESPONSIVE DESIGN
+   =============================================================== */
+
+/*
+ * A media query makes these rules conditional.
+ * At a viewport width of 700px or less, the two-column desktop
+ * layout becomes a single-column layout.
+ *
+ * We override ONLY the properties that need to change. All the
+ * other card and link styling above remains in effect.
+ */
+@media (max-width: 700px) {
+    body.landing_page {
+        width: 100%;
+    }
+
+    .landing_page .Site_header {
+        padding: 12px 16px;
+        gap: 12px;
+    }
+
+    .landing_page .hero_image {
+        width: 76px;
+    }
+
+    .landing_main {
+        padding: 32px 16px;
+    }
+
+    .landing_intro h2 {
+        font-size: 1.875rem;
+    }
+
+    .landing_services {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .landing_card {
+        padding: 20px;
+    }
+}
+
+/*
+ * Respect the visitor's operating-system reduced-motion preference.
+ * This page uses only subtle colour/shadow transitions, but the
+ * pattern will also be useful when you add animations elsewhere.
+ */
+@media (prefers-reduced-motion: reduce) {
+    .landing_link {
+        transition: none;
+    }
+}

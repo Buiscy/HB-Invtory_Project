@@ -4,44 +4,89 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-        <title>Homepage - HBntory</title>
+        <title>Homepage - HBntory Assistance</title>
         <meta name="description" content="HBntory is a digital stock platform">
         <link rel="stylesheet" href="Styles/styles.css">
-        <link rel="icon" type="image/x-icon" href="Styles/favicon.ico">
-        <link rel="icon" type="image/png" href="Styles/favicon.png">
+        <link rel="icon" type="image/x-icon" href="Styles/Images/HB-favicon.ico">
+        <link rel="icon" type="image/png" href="Styles/Images/HB-favicon.png">
         <script src="Scripts/guest.js" defer></script>
         <script src="Scripts/Visuals.js" defer></script>
     </head>
 
     <body>
-        <header>
+        <header class="Site_header">
+            <img src="Styles/Images/HB logo-bluebg.png" alt="MAM Inventory management platform logo" class="hero_image">
             <div class="over-heading">
-                <h1>HBntory</h1>
+                <h1>HBntory Assistance</h1>
+                <hr class="header_divider">
+                <p>Ask our Assistant about products</p>
             </div>
         </header>
         
     
 
         <main>
-            <section>
+            <section class="chat_card">
                 <h2>HBntory Chat Agent</h2>
-                <div id="chat_history" class="chat_history"> </div>
+                <div id="chat_history" class="chat_history"> 
+                    <div class="chat_message ai welcome_message">
+                        <strong>Welcome to HBntory Assistance!</strong>
+                        <p>I can help you find products, check stock levels
+                        and discover availability across our branches.</p>
+                        <p>Try asking me any of the following to get started:</p>
+                        <ul>
+                            <li>Types of products</li>
+                            <li>Which branch has the most mice</li>
+                            <li>Or what kinds of monitors we stock</li>
+                        </ul>
 
-            </section>
+                    </div>
+                </div>
+
+            
             <form id="send_message">
 
                 <label for="query">Query Database</label>
 
-                <input type="text" id="query" name="query">
+                <input type="text" id="query" name="query" placeholder="Ask about products, availability or stock levels...">
 
                 <button type="submit">Submit Query</button>
             </form>
+            </section>
+
+            <section class="guest_info" aria-label="About the inventory assistant">
+
+                <article class="guest_info_card">
+                    <h3>Getting Better Answers</h3>
+                    <p>Include specific product names and branch locations
+                        to help our assistant provide more relevant results.</p>
+                    <p>For the best results, include the full context
+                        in each new question.</p>
+                </article>
+
+                <article class="guest_info_card">
+                    <h3>Stock Availability</h3>
+                    <p>Explore product availability across our registered
+                        branches through a single interface.</p>
+                    <p>Stock quantities may change as inventory is updated.</p>
+                </article>
+
+                <article class="guest_info_card">
+                    <h3>Behind the Assistant</h3>
+                    <p>HBntory combines product catalogue information,
+                        branch inventory records and an AI query service.</p>
+                    <p>Designed to make accessing inventory information
+                        simpler and more convenient.</p>
+                </article>
+
+            </section>
         </main>
 
         <hr>
-        <footer>
+        <footer class="Site_footer">
             <div>
-                <h3>Footer</h3>
+                <h3>HBntory</h3>
+                <p>Public Inventory Assistance</p>
             </div>
         </footer>
     </body>

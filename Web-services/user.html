@@ -7,93 +7,119 @@
         <title>user - HBntory</title>
         <meta name="description" content="HBntory is a digital stock platform">
         <link rel="stylesheet" href="Styles/styles.css">
-        <link rel="icon" type="image/x-icon" href="Styles/favicon.ico">
-        <link rel="icon" type="image/png" href="Styles/favicon.png">
+        <link rel="icon" type="image/x-icon" href="Styles/Images/HB-favicon.ico">
+        <link rel="icon" type="image/png" href="Styles/Images/HB-favicon.png">
         <script src="Scripts/User.js" defer></script>
+        <script src="Scripts/Visuals.js" defer></script>
     </head>
 
     <body>
-        <header>
+        <header class="Site_header">
+            <img src="Styles/Images/HB logo-bluebg.png" alt="MAM Inventory management platform logo" class="hero_image">
             <div class="over-heading">
                 <h1>HBntory Inventory Manager</h1>
+                <hr class="header_divider">
                 <p>Internal Inventory Management system</p>
             </div>
         </header>
+
         <hr>
 
     <main>
         <div class="User_container">
-            <h3>Assigned Branch: <span id="assigned_branch"></span></h3>
-            <h4>Role: <span class="role" id="role"></span></h4>
-            <p>Logged in as: <span id="current_user"></span></p>
+            <div class="account_card">
+                <p class="account_lable">Assigned Branch:</p>
+                <p class="account_data" id="assigned_branch"></p>
+            </div>
+            <div class="account_card">
+                <p class="account_lable">Role:</p>
+                <p class="account_data" id="role"></p>
+            </div>
+            <div class="account_card">
+                <p class="account_lable">Logged in as:</p>
+                <p class="account_data" id="current_user"></p>
+            </div>
         </div>
 
         <hr>
 
-        <table>
-            <caption>Current Inventory</caption>
-            <thead class="table-col-headings">
-                <tr>
-                    <th scope="col">Product ID</th>
-                    <th scope="col">Product name</th>
-                    <th scope="col">Quantity</th>
-                </tr>
-            </thead>
-            <tbody id="user_table">
-            </tbody>
-        </table>
+        <div class="Table_toolbar">
+            <label for="table_search">Search:</label>
+            <input type="search"
+            id="table_search"
+            class="table_search"
+            data-table="user_table"
+            placeholder="Search table...">
+        </div>
+        <div class="Table_scroll">
+            <table class="Table">
+                <caption>Current Inventory</caption>
+                <thead class="table-col-headings">
+                    <tr>
+                        <th scope="col">Product ID</th>
+                        <th scope="col">Product name</th>
+                        <th scope="col">Quantity</th>
+                    </tr>
+                </thead>
+                <tbody id="user_table">
+                </tbody>
+            </table>
+        </div>
 
         <hr>
+        <div class="stock_tools">
+            <section class="stock_card">
+                
+                <h3>Check Product Stock</h3>
 
-        <section>
-            <h3>Check Product Stock</h3>
+                <form id="Check_stock">
+                    <div class="form_field">
+                        <label for="check_product">Select Product:</label>
+                        <select id="check_product" required>
+                            <option value="" disabled selected>Select product</option>
+                        </select>
+                    </div>
 
-            <form id="Check_stock">
-                <label for="check_product">Select Product:</label>
-                <select id="check_product" required>
-                    <option value="" disabled selected>Select product</option>
-                </select>
+                    <button type="submit" class="">Check Stock</button>
+                </form>
 
-                <button type="submit">Check Stock</button>
-            </form>
+                <p id="stock_result"></p>
+                
+            </section>
 
-            <p id="stock_result"></p>
-        </section>
+            <section class="stock_card">
+                <h3>Manage Product Stock</h3>
 
-        <hr>
+                <form id="adjust_stock">
+                    <div class="form_field">
+                        <label for="adjust_product">Select Product:</label>
+                        <select id="adjust_product" required>
+                            <option value="" disabled selected>Select product</option>
+                        </select>
+                    </div>
+                    <div class="form_field">
+                        <label for="stock_quantity">Quantity:</label>
+                        <input type="number" id="stock_quantity"
+                            min="1" step="1" required>
+                    </div>
 
-        <section>
-            <h3>Manage Product Stock</h3>
+                    <button type="submit" value="add">Add Stock</button>
+                    <button type="submit" value="remove" class="additional_action">Remove Stock</button>
+                </form>
 
-            <form id="adjust_stock">
-                <label for="adjust_product">Select Product:</label>
-                <select id="adjust_product" required>
-                    <option value="" disabled selected>Select product</option>
-                </select>
-
-                <label for="stock_quantity">Quantity:</label>
-                <input type="number" id="stock_quantity"
-                    min="1" step="1" required>
-
-                <button type="submit" value="add">Add Stock</button>
-                <button type="submit" value="remove">Remove Stock</button>
-            </form>
-
-            <p id="adjust_result"></p>
-        </section>
+                <p id="adjust_result"></p>
+            </section>
+        </div>
     </main>
 
         <hr>
-        <footer>
+        <footer class="Site_footer">
             <div>
                 <h3>HBntory</h3>
                 <p>Authorized personnel only</p>
             </div>
             <div class="log_out_button">
-                <button type="button" id="log_out">Log Out</button>
-            </div>
-            <div class="direct_to_front">
-                <a href="../Client_web/guest.html" target="_blank" rel="noopener">Direct to Client</a>
+                <button type="button" id="log_out" class="additional_action">Log Out</button>
             </div>
         </footer>
 

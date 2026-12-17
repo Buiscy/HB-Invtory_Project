@@ -1,107 +1,148 @@
-# HBntory Web Client
+# HBntory — Web Services
 
-The browser front end for HBntory. It is plain HTML, CSS and JavaScript: no build
-step and no packages to install. Staff sign in to manage stock or users, and
-anyone can ask the AI assistant about products and stock.
+The Web Services directory contains the browser-based interface for HBntory, a collaborative inventory management project developed at Holberton. It provides an internal workspace for staff and administrators, as well as a public AI-powered inventory assistant.
 
-```
-Browser (these pages, port 3000)
-   ├──► Back office API   http://localhost:8000    sign-in, users, branches, stock
-   └──► AI Query Service  http://127.0.0.1:5002    chat questions about products and stock
-```
+The frontend is built with HTML, CSS and vanilla JavaScript. It communicates with the backoffice REST API and AI Query Service using the browser's Fetch API. The frontend does not connect directly to the database or the MCP server.
 
-## Run
+## Features
 
-From the project root:
+### Public inventory assistant
+
+- Ask natural-language questions about products, stock quantities and branch availability without an account.
+- View previous questions and responses in a scrollable chat interface.
+- Receive loading indicators and feedback when a request fails.
+- Prevent overlapping queries while an answer is being retrieved.
+
+### Staff workspace (`common` role)
+
+- Sign in and view the assigned branch, username and account role.
+- View and search the branch's product inventory.
+- Check current stock quantities, add stock and remove stock.
+- Refresh inventory after successful stock adjustments.
+
+### Administration workspace (`admin` role)
+
+- View and search registered user accounts, roles, branches and account statuses.
+- Create staff accounts and assign them to a branch.
+- Change existing users' passwords and branch assignments.
+- Activate or deactivate accounts.
+
+New and replacement passwords must contain at least eight characters.
+
+## Requirements
+
+- Python 3 to serve the static web files during local development.
+- A modern web browser with JavaScript enabled.
+- The HBntory backend services running and configured for the operations being tested.
+
+No Node.js, frontend framework or separate frontend package installation is required.
+
+## Running the website
+
+From the root of the HBntory repository:
 
 ```bash
-./Web-services/run.sh
+bash Web-services/run.sh
 ```
 
-This serves the folder with Python's built-in web server. Open
-**http://localhost:3000** (`http://127.0.0.1:3000` works too).
+The script starts a local HTTP server on port 3000. Open:
 
-- The back office and the AI Query Service must be running too, otherwise sign-in
-  and the chat have nothing to talk to. See the [project README](../README.md#start)
-  for how to start each part.
-
-## Pages
-
-| Page | Script | Who | What it does |
-|---|---|---|---|
-| `index.html` | none | anyone | Start page with links to the chat and to sign-in |
-| `guest.html` | `script.js` | anyone | AI chat: sends a question to the AI Query Service and shows the answer. No sign-in needed |
-| `login.html` | `Login.js` | anyone | Sign-in form. Sends admins to `admin.html` and branch users to `user.html` |
-| `admin.html` | `Admin.js` | admin | Lists all users. Creates a user (name, password, branch). Changes an existing user's password, branch or status (active or inactive) |
-| `user.html` | `User.js` | branch user | Shows the user's branch and its stock. Checks one product's stock. Adds or removes stock |
-
-A branch user only ever sees and changes their own branch. Admins see every user
-and branch.
-
-## How sign-in works
-
-- The login page sends the username and password to the back office
-  (`POST /auth/login`) and then asks who the user is (`GET /me`).
-- The token it gets back is kept in the browser's session storage and sent with
-  every request. It is cleared on log out or when the tab is closed, and the
-  server expires it after 8 hours.
-- `admin.html` and `user.html` check the token when they load. With no token, an
-  invalid token or the wrong role, they send the browser back to the login page.
-- Any `401` answer (expired token, or a user an admin has deactivated) also sends
-  the browser back to the login page.
-- These page checks are for convenience. The back office enforces who can see and
-  change what on the server, so editing the page cannot grant extra access.
-
-## Accounts to try
-
-The admin account is created by the database setup, with the password chosen
-there. Running setup with `--demo-users` also creates one branch user per branch
-(`holb_user`, `stone_user`) with random passwords, printed once. See the
-[back office README](../backoffice/DB/README.md#initial-data).
-
-## Addresses and ports
-
-The service addresses are written at the top of the scripts:
-
-| Address | Where it is set |
-|---|---|
-| `http://localhost:8000` (back office) | `Admin.js`, `Login.js`, `User.js` |
-| `http://127.0.0.1:5002` (AI Query Service) | `script.js` |
-| Port `3000` (this server) | `run.sh` |
-
-If any of these change, update the matching allowed-origin list on the servers:
-`allow_origins` in `backoffice/DB/api.py` and `origins` in
-`product_mcp_server/ai_service/app.py`.
-
-## Folder contents
-
+```text
+http://127.0.0.1:3000/
 ```
+
+Choose **Launch Assistant** for the public chat or **Staff Login** for the authenticated workspace.
+
+The frontend server only serves HTML, CSS, JavaScript and image files. It does not start the database, product API or AI service. Start those services separately according to their respective setup instructions.
+
+## Service connections
+
+| Service | Default local address | Purpose |
+| --- | --- | --- |
+| Web Services | `http://127.0.0.1:3000` | Serves the browser interface |
+| Backoffice REST API | `http://localhost:8000` | Authentication, accounts and branch inventory |
+| AI Query Service | `http://127.0.0.1:5002` | Public inventory questions |
+| External Product API | `http://localhost:5001` | Product catalogue used by the backend services |
+
+The backoffice and AI services use the inventory database; the AI service also starts the MCP server when processing questions. The product API and MCP tools are not called directly by the browser.
+
+See the [Backoffice README](../backoffice/DB/README.md) and [MCP and AI Query Service README](../product_mcp_server/README.md) for backend installation, environment variables and startup instructions.
+
+Both backend APIs allow the local frontend origins `http://localhost:3000` and `http://127.0.0.1:3000`. If changing the frontend or API ports, update the relevant JavaScript endpoint URLs and backend CORS configuration as appropriate.
+
+## Authentication and communication
+
+Staff login sends form-encoded credentials to the backoffice API. After authentication, the frontend retrieves the user's account information, stores the access token in `sessionStorage` and redirects to the workspace appropriate for their role.
+
+Authenticated requests use the `Authorization: Bearer <token>` header. The staff and admin pages verify the current user's role when opened. Access restrictions and password validation are enforced by the backend; frontend checks provide navigation and usability, rather than replacing server-side authorization.
+
+Logging out removes the token from the browser session and returns the user to the login page.
+
+The primary endpoints used by the web interface are:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/auth/login` | Authenticate staff |
+| GET | `/me` | Retrieve the authenticated account |
+| GET | `/branches` | Retrieve accessible branches |
+| GET | `/branches/{branch_id}/stock` | Retrieve branch inventory |
+| POST | `/stock/{item_id}/adjust` | Add or remove stock |
+| GET | `/users` | Retrieve registered users (admin) |
+| POST | `/users` | Create a user (admin) |
+| PATCH | `/users/{user_id}` | Update a user (admin) |
+| POST | `/api/v1/query` | Retrieve an AI response (AI Query Service) |
+
+The public assistant sends a JSON request containing the question and displays the returned answer. Chat history is maintained in the current page only; each question is sent independently to the service.
+
+## Directory structure
+
+```text
 Web-services/
-├── index.html  guest.html  login.html  admin.html  user.html
+├── index.html              # Welcome page and service navigation
+├── login.html              # Staff authentication
+├── user.html               # Branch inventory workspace
+├── admin.html              # User administration workspace
+├── guest.html              # Public AI inventory assistant
 ├── Scripts/
-│   ├── Login.js      sign-in
-│   ├── Admin.js      admin page
-│   ├── User.js       branch user page
-│   ├── script.js     guest chat
-│   └── Visuals.js    reserved for visual effects (currently empty)
+│   ├── Login.js            # Authentication and role-based redirects
+│   ├── User.js             # Inventory retrieval and stock adjustments
+│   ├── Admin.js            # User management and REST requests
+│   ├── guest.js            # AI queries, loading feedback and chat history
+│   └── Visuals.js         # Shared table filtering
 ├── Styles/
-│   ├── styles.css    normalize.css plus the HBntory theme (colours are variables at the top)
-│   └── favicon.ico, favicon.png
-├── run.sh            serve this folder on port 3000
+│   ├── styles.css          # Shared styles and colour variables
+│   ├── landing.css         # Homepage-specific styles
+│   └── Images/             # Logos and favicon assets
+├── run.sh                  # Local frontend server startup
 └── README.md
 ```
 
-`Test.json` holds sample users and branches in the same shape the admin page
-receives, which is handy for working on the layout without the back office.
+## Frontend testing checklist
+
+With the necessary backend services running, verify the following:
+
+- Both homepage links navigate to the correct services.
+- Valid credentials open the correct workspace; invalid credentials display an error.
+- Unauthenticated users cannot remain in either staff workspace.
+- Inventory and user tables populate with live data and can be searched.
+- Stock can be checked and adjusted within the assigned branch.
+- Administrators can create accounts, change passwords or branches, and change account status.
+- Passwords shorter than eight characters are rejected during account creation and password changes.
+- Logout returns the user to the login page.
+- Public assistant queries return a response and display an error if the service is unavailable.
+
+Use a test account and restore any stock quantities changed while testing.
 
 ## Troubleshooting
 
-| Symptom | Cause and fix |
-|---|---|
-| Login says it cannot connect to the server | The back office is not running on port 8000. Start it with `./backoffice/DB/run.sh` |
-| Requests are blocked in the browser console (CORS) | The page was opened from an address the servers do not allow. Use `http://localhost:3000` or `http://127.0.0.1:3000`, or add your address to the allowed origins (`allow_origins` in `backoffice/DB/api.py`, `origins` in `product_mcp_server/ai_service/app.py`) |
-| Login says "Invalid details" | Wrong username or password, or the user has been deactivated |
-| Sent back to the login page again and again | The token expired (8 hours) or the user was deactivated. Sign in again, or ask an admin |
-| The chat shows no reply | The AI Query Service is not running on port 5002, or the Anthropic key is missing. See the [AI service README](../product_mcp_server/README.md) |
-| Product names show `(removed from catalog)` | The Product API (port 5001) is not running. Stock quantities still load |
-| Tables are empty or pages fail to load data | The database is stopped or the back office cannot reach it. See the [back office README](../backoffice/DB/README.md#troubleshooting) |
+- **Page loads but login or inventory fails:** confirm the backoffice API is running on port 8000.
+- **Product names or stock data are unavailable:** check database and External Product API connections.
+- **Assistant does not respond:** confirm the AI Query Service is running on port 5002 and its environment is configured. Check `http://127.0.0.1:5002/health`.
+- **API works in a terminal but not the browser:** inspect the browser's developer console and Network tab for CORS, connection or HTTP errors.
+- **Changes are not appearing:** save the files, refresh the browser and confirm that the server is serving the correct directory.
+
+## Development notes
+
+The frontend maintains a common design through shared CSS variables, reusable classes and page-specific JavaScript. The homepage uses an additional stylesheet to keep its layout independent of the staff and guest interfaces. Form validation, loading indicators, error feedback and dynamically populated tables support interaction with the live backend services.
+
+This project is intended for local development and demonstration. The supplied HTTP server is not a production web server. Backend credentials and API keys belong in the corresponding service environments, not in frontend source files.

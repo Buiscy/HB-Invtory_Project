@@ -1,43 +1,94 @@
 <!DOCTYPE html>
-
 <html lang="en" dir="ltr">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
         <title>Homepage - HBntory</title>
-        <meta name="description" content="HBntory is a digital stock platform">
+        <meta name="description" content="Explore inventory with the HBntory assistant or sign in to your staff workspace.">
+
+        <!-- The shared stylesheet loads first; landing.css adds page-specific styling. -->
         <link rel="stylesheet" href="Styles/styles.css">
-        <link rel="icon" type="image/x-icon" href="Styles/favicon.ico">
-        <link rel="icon" type="image/png" href="Styles/favicon.png">
-        <script src="Scripts/script.js" defer></script>
-        <script src="Scripts/Visuals.js" defer></script>
+        <link rel="stylesheet" href="Styles/landing.css">
+
+        <link rel="icon" type="image/x-icon" href="Styles/Images/HB-favicon.ico">
+        <link rel="icon" type="image/png" href="Styles/Images/HB-favicon.png">
     </head>
 
-    <body>
-        <header>
+    <body class="landing_page">
+        <header class="Site_header">
+            <img src="Styles/Images/HB logo-bluebg.png" alt="MAM logo" class="hero_image">
             <div class="over-heading">
                 <h1>HBntory</h1>
+                <hr class="header_divider">
+                <p>Inventory Management Platform</p>
             </div>
         </header>
-        
-    
 
-        <main>
-            <div class="direct_to_front">
-                <a href="guest.html" target="_blank" rel="noopener">Direct to Client</a>
+        <main class="landing_main">
+            <section class="landing_intro">
+                <h2>Welcome to HBntory</h2>
+                <p>
+                    One platform for exploring our product catalogue, checking stock across
+                    branches and managing inventory. Choose the service you need to get started.
+                </p>
+            </section>
+
+            <!-- Each article is a self-contained card. The two cards are direct children of the grid. -->
+            <div class="landing_services">
+                <article class="landing_card">
+                    <p class="landing_access">Public access</p>
+                    <h3>Inventory Assistant</h3>
+                    <p class="landing_description">
+                        Ask our AI assistant questions about products and stock in your own words.
+                        No account required.
+                    </p>
+                    <ul class="landing_features">
+                        <li>Explore product details and availability.</li>
+                        <li>Find where products are stocked.</li>
+                        <li>Check quantities across branches.</li>
+                    </ul>
+                    <!-- Use a link, rather than a button, when navigating to another page. -->
+                    <a class="landing_link" href="guest.html" target="_blank" rel="noopener">
+                        Launch Assistant
+                    </a>
+                </article>
+
+                <article class="landing_card">
+                    <p class="landing_access">Staff access</p>
+                    <h3>Staff Workspace</h3>
+                    <p class="landing_description">
+                        Sign in with your staff account to access the tools available to your role.
+                    </p>
+                    <ul class="landing_features">
+                        <li>Check and adjust stock at your assigned branch.</li>
+                        <li>Review current inventory and search products.</li>
+                        <li>Administrators can manage user accounts.</li>
+                    </ul>
+                    <a class="landing_link landing_link_staff" href="login.html" target="_blank" rel="noopener">
+                        Staff Login
+                    </a>
+                </article>
             </div>
-            <hr>
-            <div class="direct_to_back">
-                <a href="login.html" target="_blank" rel="noopener">Direct to login</a>
-            </div>
+            <p class="landing_navigation_note">Both services open in a new tab.</p>
+
+            <section class="landing_about">
+                <h2>About HBntory</h2>
+                <p>
+                    HBntory is a collaborative Holberton software engineering project.
+                    It brings together a central inventory database, REST APIs, an external
+                    product catalogue and a web-based inventory assistant.
+                </p>
+                <p>
+                    The staff workspace provides role-based access to internal operations,
+                    while the public assistant uses the AI query service to answer product
+                    and stock questions.
+                </p>
+            </section>
         </main>
 
-        <hr>
-        <footer>
-            <div>
-                <h3>Footer</h3>
-            </div>
+        <footer class="landing_footer">
+            <p>HBntory <span aria-hidden="true">&middot;</span> Holberton Software Engineering Project</p>
+            <p>Staff operations are restricted to authorised personnel.</p>
         </footer>
     </body>
-
 </html>

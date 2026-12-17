@@ -28,7 +28,8 @@ async function get_query(event) {
     }, 400);
 
     try {
-        response.textContent = await get_response(message);
+        const answer = await get_response(message);
+        format_ai_response(response, answer);
         given_input.value = "";
     }
     catch (error) {
@@ -37,13 +38,13 @@ async function get_query(event) {
     }
     finally {
         clearInterval(loading_timer);
+        chat_history.scrollTop = chat_history.scrollHeight;
         pending_query = false;
     }
     
 }
 
 async function get_response(passed) {
-    const ai_tag = "Agent received: ";
 
     const payload = {
                 question: passed
@@ -64,7 +65,7 @@ async function get_response(passed) {
     const ai_response = await server_response.json();
 
 
-    const full_response = ai_tag + ai_response.answer;
+    const full_response = ai_response.answer;
     return full_response;
 }
 
@@ -76,7 +77,29 @@ function history_append (message, sender) {
     message_element.classList.add("chat_message", sender);
 
     chat_history.append(message_element)
+    chat_history.scrollTop = chat_history.scrollHeight;
     return message_element;
+
+}
+
+function format_ai_response(element, message) {
+    element.textContent = "";
+
+    const parts = message.split("**");
+
+    for (let i = 0; i < parts.length; i++) {
+        if (i % 2 === 0) {
+            element.append(parts[i])
+        }
+        else if ( i === parts.length - 1) {
+            element.append("**" + parts[i]);
+        }
+        else {
+            const bold_text = document.createElement("strong");
+            bold_text.textContent = parts[i];
+            element.append(bold_text);
+        }
+    }
 
 }
 
