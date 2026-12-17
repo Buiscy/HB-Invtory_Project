@@ -4,8 +4,8 @@
 #   PORT=9000 ./run.sh       -> another port
 cd "$(dirname "$0")" || exit 1
 
-if [ ! -f .env ]; then
-    echo "Missing .env (needs DATABASE_URL and JWT_SECRET)." >&2
+if [ ! -f .env ] && [ ! -f ../../.env ]; then
+    echo "Missing .env in the project root (needs DATABASE_URL and JWT_SECRET)." >&2
     exit 1
 fi
 
@@ -16,7 +16,5 @@ for venv in .venv ../../.venv; do
         break
     fi
 done
-
-export PYTHONPATH="$HOME/HB-Invtory_Project:$PYTHONPATH"
 
 exec uvicorn api:app --reload --host 127.0.0.1 --port "${PORT:-8000}"

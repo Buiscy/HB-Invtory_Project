@@ -1,7 +1,9 @@
 sqlalchemy
 uvicorn
-mysqlclient
+pymysql
 requests
 argon2-cffi
 fastapi
 python-dotenv
+pyjwt
+python-multipart
