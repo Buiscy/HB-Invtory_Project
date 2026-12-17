@@ -1,3 +1,2 @@
-/backoffice/
-/product_mcp_server/
-/.venv
+backoffice/DB/__pycache__/
+backoffice/DB/.env
