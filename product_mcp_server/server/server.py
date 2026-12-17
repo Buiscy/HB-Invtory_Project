@@ -30,6 +30,7 @@ class ShoppingItem(BaseModel):
 
 mcp = FastMCP("HBntory Product Server")
 
+
 def call_api(path, params=None):
     """Call the Product API.
 
@@ -37,7 +38,10 @@ def call_api(path, params=None):
     on failure data is None and error explains what went wrong.
     """
     try:
-        response = httpx.get(f"{API_URL}{path}", params=params, timeout=TIMEOUT_SECONDS)
+        response = httpx.get(
+            f"{API_URL}{path}",
+            params=params,
+            timeout=TIMEOUT_SECONDS)
     except httpx.TimeoutException:
         return None, {
             "error": "api_timeout",
@@ -49,23 +53,26 @@ def call_api(path, params=None):
             "message": f"Could not connect to the Product API at {API_URL}.",
         }
     # 200 OK: the request succeeded, so return the JSON data from the API
-    if response.status_code == 200: 
+    if response.status_code == 200:
         return response.json(), None
-    # 404 Not Found: the API has no product with that id or SKU 
+    # 404 Not Found: the API has no product with that id or SKU
     if response.status_code == 404:
         return None, {"error": "not_found", "message": "Product not found."}
-    # Any other status (e.g. 503 from force_error=true) means the API itself had a problem
+    # Any other status (e.g. 503 from force_error=true) means the API itself
+    # had a problem
     return None, {
         "error": "api_error",
         "message": f"The Product API returned an error (status {response.status_code}).",
     }
+
 
 def fetch_all_products():
     """Fetch every product, page by page. Returns (products, error)."""
     products = []
     offset = 0
     while True:
-        data, error = call_api("/api/v1/products",  {"limit": 100, "offset": offset})
+        data, error = call_api(
+            "/api/v1/products", {"limit": 100, "offset": offset})
         if error:
             return None, error
 
@@ -106,7 +113,7 @@ def list_products() -> dict:
     Use get_product_details to see everything about one product.
     """
 
-    items, error =  fetch_all_products()
+    items, error = fetch_all_products()
     if error:
         return error
 
@@ -127,6 +134,7 @@ def list_products() -> dict:
 
     return {"count": len(products), "products": products}
 
+
 @mcp.tool
 def get_product_details(product_id: str) -> dict:
     """Get full details for one product.
@@ -137,12 +145,13 @@ def get_product_details(product_id: str) -> dict:
     product_id = product_id.strip()
 
     if not product_id:
-        return {"error": "invalid_input", "message": "product_id cannot be empty."}
+        return {"error": "invalid_input",
+                "message": "product_id cannot be empty."}
     if not product_id.replace("-", "").isalnum():
         return {
             "error": "invalid_input",
             "message": f"'{product_id}' is not a valid product id or SKU. "
-                       "Use only letters, numbers and hyphens.",
+            "Use only letters, numbers and hyphens.",
         }
 
     data, error = call_api(f"/api/v1/products/{product_id}")
@@ -150,8 +159,9 @@ def get_product_details(product_id: str) -> dict:
         if error["error"] == "not_found":
             error["message"] = f"No product found with id or SKU '{product_id}'."
         return error
-    
-     # Return only the fields the agent needs (skip duplicates and internal supplier data)
+
+    # Return only the fields the agent needs (skip duplicates and internal
+    # supplier data)
     return {
         "id": data["id"],
         "sku": data["sku"],

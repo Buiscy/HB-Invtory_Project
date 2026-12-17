@@ -1,0 +1,4 @@
+backoffice/DB/__pycache__/
+backoffice/DB/.env
+/.venv
+/.vscode
