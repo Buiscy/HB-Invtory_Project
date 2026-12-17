@@ -14,7 +14,7 @@ function search () {
         search.addEventListener("input", apply_filter);
         
 
-        new MutationObserver(filter_rows).observe(table_body, {
+        new MutationObserver(apply_filter).observe(table_body, {
             childList: true
         });
     }
