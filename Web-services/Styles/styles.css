@@ -365,11 +365,11 @@ template {
     --color_heading_text: #218BB5;
     --backdrop-color: #D5E0E3;
     --button-color: #9BBFEB;
-    --chat-background-color: #32363a;
-    --chat-color-human:#215bfa;
-    --chat-color-ai:#0e1936;
-    --chat-text-color-ai:#ffffff;
-    --chat-text-color-human:#d1e2fa;
+    --chat-background-color: #e4eef5;
+    --chat-color-human:#042938;
+    --chat-color-ai:#cad2e9;
+    --chat-text-color-ai:#042938;
+    --chat-text-color-human:#e8ecf1;
     --text-color-white: #ffffff; 
     --text-color-black: #000;
     --table-headings-color:#0e1936;
@@ -381,6 +381,9 @@ template {
 
     --input-background: #e9e4e4;
     --table_stripe:#cafcf3; 
+
+    --danger-color: #B83A42;
+    --danger-color-off: #922C33;
 
     --text_weight_regular: 400;
     --text_weight_medium: 500;
@@ -405,6 +408,31 @@ html {
   gap: 16px;
   padding: 12px;
   background-color: var(--gradient-one);
+}
+
+.Site_footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 24px 32px;
+  background-color: var(--gradient-three);
+  color: var(--color_third);
+  text-align: left;
+  }
+.Site_footer h3 {
+  color: var(--color_second);
+  margin: 0;
+}
+
+.Site_footer p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+
+.Site_footer button:focus-visible {
+  outline-color: var(--text-color-white);
 }
 .hero_image {
   width: 120px;
@@ -460,7 +488,15 @@ body {
     margin: 0 auto;
     min-height: 100vh;
     text-align: center;
+    display: flex;
+    flex-direction: column;
 }
+
+main {
+  flex-grow: 1;
+  min-width: 0;
+}
+
 table {
     margin-left: auto;
     margin-right: auto;
@@ -494,6 +530,14 @@ button {
   color: var(--color_first);
 }
 
+.danger_action {
+  background-color: var(--danger-color);
+  color: var(--text-color-white);
+}
+.danger_action:hover {
+  background-color: var(--danger-color-off);
+}
+
 button:hover {
   background-color: var(--color_first_off);
 }
@@ -517,29 +561,30 @@ select:focus-visible {
 
 .chat_history {
   background-color: var(--chat-background-color);
-  padding: 16px;
-  border-radius: 16px;
+  padding: 12px;
+  border-radius: 12px;
   margin: 16px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-height: 40vh;
-  min-height: 10vh;
+  max-height: 80vh;
+  min-height: 50vh;
   overflow-y: auto;
   overflow-x: hidden;
 }
 
 .chat_message {
   max-width: 70%;
-  padding: 12px;
+  padding: 16px;
   border-radius: 12px;
   text-align: left;
   flex-shrink: 0;
   overflow-wrap: anywhere;
   box-sizing: border-box;
   white-space: pre-wrap;
-  line-height: 1.4;
+  line-height: 1.7;
+  font-weight: var(--text_weight_medium);
 
 }
 
@@ -553,6 +598,26 @@ align-self: flex-end;
 background-color: var(--chat-color-ai);
 color: var(--chat-text-color-ai);
 align-self: flex-start;
+}
+
+.welcome_message {
+  white-space: normal;
+}
+
+#send_message {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 18px;
+}
+#query {
+  flex-grow: 1;
+  min-width: 0;
+}
+#query::placeholder {
+  color: var(--gradient-one);
+  font-weight: var(--text_weight_medium);
+  opacity: 0.8;
 }
 
 .Table_scroll {
@@ -606,6 +671,9 @@ align-self: flex-start;
   padding: 16px;
 }
 
+.login_card,
+.guest_info_card,
+.chat_card,
 .admin_card,
 .account_card,
 .stock_card {
@@ -614,6 +682,29 @@ align-self: flex-start;
   padding: 16px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
+
+.chat_card {
+  max-width: 1800px;
+  margin: 36px auto;
+  box-sizing: border-box;
+}
+
+.guest_info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1800px;
+  margin: 0 auto 36px;
+}
+
+.login_card {
+  max-width: 880px;
+  width: calc(100% - 32px);
+  margin: 64px auto;
+  padding: 32px;
+  box-sizing: border-box;
+}
+
 .account_lable {
   font-weight: var(--text_weight_semibold);
   color: var(--color_second_off);
@@ -641,6 +732,12 @@ align-self: flex-start;
   padding: 16px;
 }
 
+.admin_actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
 .form_field {
   display: flex;
   flex-direction: column;
@@ -648,6 +745,15 @@ align-self: flex-start;
   text-align: left;
 }
 
+.form_field label {
+  font-weight: var(--text_weight_medium);
+  color: var(--color_first);
+}
+
+#login,
+#status_change,
+#password_change_form,
+#branch_change_form,
 #creation,
 #Check_stock,
 #adjust_stock {
@@ -660,6 +766,38 @@ align-self: flex-start;
 #creation {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+#creation > button {
+  align-self: end;
+}
+#status_change {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#login {
+  grid-template-columns: minmax(0, 1fr);
+}
+#log_stat:empty {
+  display: none;
+}
+
+#hidden_password_change,
+#hidden_branch_change,
+#hidden_status_change {
+  border-top: 1px solid var(--backdrop-color);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+
+.login_card > h2,
+.guest_info_card > h3,
+.chat_card > h2,
+.admin_card > h2,
+.stock_card > h3 {
+  font-family: var(--font_family);
+  font-size: 1.25rem;
+  font-weight: var(--text_weight_bold);
+  color: var(--gradient-one);
+  margin: 8px 0 20px;
+}
 
 input[type="text"],
 input[type="password"],
@@ -667,7 +805,7 @@ input[type="number"],
 input[type="search"],
 select {
   background-color: var(--input-background);
-  color: var(--chat-color-ai);
+  color: var(--color_first);
   padding: 9px 12px;
   border: 1px solid var(--color_first_off);
   border-radius: 10px;

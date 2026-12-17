@@ -74,24 +74,23 @@
                     <p>Assign Username, Password and working branch</p>
                 
                     <form id="creation" method="post">
-                        <div class="field_form">
+                        <div class="form_field">
                             <label for="user_assignment">Username: </label>
                             <input type="text" id="user_assignment" name="username" required autocomplete="username">
                         </div>
-                        <div class="field_form">
+                        <div class="form_field">
                             <label for="password_assignment">password: </label>
                             <input type="password" id="password_assignment" name="password" required autocomplete="new-password" minlength="8">
                         </div>
-                        <div class="field_form">
+                        <div class="form_field">
                             <label for="branch_assignment">Assign Branch:</label>
                             <select id="branch_assignment" name="select_branch" required>
+                                <option value="" disabled selected>Please select a branch</option>
+                                <option value="1">Test</option>
+                            </select>
                         </div>
-                            <option value="" disabled selected>Please select a branch</option>
-                            <option value="1">Test</option>
-                        
-                        </select>
 
-                        <button type="submit">Create User</button>
+                        <button type="submit" class="additional_action">Create User</button>
                     </form>
                 </section>
             
@@ -100,27 +99,33 @@
                 <h2>Manage Existing User</h2>
 
                 <form id="user-select">
-                    <label for="exist_user"></label>
-                    <select id="exist_user" name="existing_user"
-                            aria-label="Select existing user" required autocomplete="off">
-                        <option value="" disabled selected>select existing user...</option>
-                        <option value="1">Test</option>
-                        <option value="2">Tester</option>
-                    </select>
+                    <div class="form_field">
+                        <label for="exist_user">Select User:</label>
+                        <select id="exist_user" name="existing_user"
+                                aria-label="Select existing user" required autocomplete="off">
+                            <option value="" disabled selected>select existing user...</option>
+                            <option value="1">Test</option>
+                            <option value="2">Tester</option>
+                        </select>
+                    </div>
                 </form>
 
                 <section id="hidden_user_buttons" class="user_selectors" hidden>
                     <h3>Actions</h3>
-                    <button type="button" id="Change_password">Change Password</button>
-                    <button type="button" id="Change_branch" class="additional_action">Change Branch</button>
-                    <button type="button" id="Change_status">Change Status</button>
+                    <div class="admin_actions">
+                        <button type="button" id="Change_password">Change Password</button>
+                        <button type="button" id="Change_branch" class="additional_action">Change Branch</button>
+                        <button type="button" id="Change_status">Change Status</button>
+                    </div>
                 </section>
 
                 <section id="hidden_password_change" hidden>
                     <h4>Change password</h4>
                         <form id="password_change_form" method="post">
-                            <label for="password_change">Password Change</label>
-                            <input type="password" id="password_change" name="new_password" required autocomplete="new-password" minlength="8">
+                            <div class="form_field">
+                                <label for="password_change">Password Change</label>
+                                <input type="password" id="password_change" name="new_password" required autocomplete="new-password" minlength="8">
+                            </div>
 
                             <button type="submit">Update Password</button>
                         </form>
@@ -129,12 +134,14 @@
                 <section id="hidden_branch_change" hidden>
                     <h4>Change Branch</h4>
                         <form id="branch_change_form" method="post">
-                            <label for="branch_change">Branch change</label>
-                            <select id="branch_change" name="change-branch" required>
-                                <option value="" disabled selected>please select branch</option>
-                                <option value="1">Test Branch 1</option>
-                                <option value="2">Test Branch 2</option>
-                            </select>
+                            <div class="form_field">
+                                <label for="branch_change">Branch change</label>
+                                <select id="branch_change" name="change-branch" required>
+                                    <option value="" disabled selected>please select branch</option>
+                                    <option value="1">Test Branch 1</option>
+                                    <option value="2">Test Branch 2</option>
+                                </select>
+                            </div>
                             <button type="submit">Update Branch</button>
                         </form>
                 </section>
@@ -143,7 +150,7 @@
                     <h4>Change Status</h4>
                         <form id="status_change">
                             <button type="button" id="status_active">Activate</button>
-                            <button type="button" id="status_inactive">Deactivate</button>
+                            <button type="button" id="status_inactive" class="danger_action">Deactivate</button>
                         </form>
                 </section>
             </section>
@@ -155,13 +162,13 @@
         <hr>
 
 
-        <footer>
+        <footer class="Site_footer">
             <div>
                 <h3>HBntory</h3>
                 <p>Authorized personnel only</p>
             </div>
             <div class="log_out_button">
-                <button type="button" id="log_out">Log Out</button>
+                <button type="button" id="log_out" class="additional_action">Log Out</button>
             </div>
         </footer>
     </body>
