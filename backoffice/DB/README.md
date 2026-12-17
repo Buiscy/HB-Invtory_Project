@@ -4,13 +4,12 @@ Back-office inventory system for a multi-branch business. It tracks stock per
 branch, controls who can see and change what, and exposes everything through a
 REST API (FastAPI) for a front end.
 
-Product names, SKUs and prices live in the supplier catalog (the
-`product_mcp_server` project). This project stores only what the catalog does
-not have: **users, branches, and stock counts per branch**, keyed by the
-catalog's product id. Names are looked up when needed and cached for 5 minutes.
-
+Product names, SKUs and prices live in the supplier catalog (the External
+Product API). This project stores only what the catalog does not have:
+**users, branches, and stock counts per branch**, keyed by the catalog's product
+id. Names are looked up over HTTP when needed and cached for 5 minutes.
 ```
-product_mcp_server (catalog) --names--> api_funcs.py --+
+Product API (catalog)        --names--> api_funcs.py --+
                                                         +--> api.py (FastAPI) --> front end
 MySQL / MariaDB: users, branches, stock <-- models.py --+
 ```
@@ -20,9 +19,8 @@ MySQL / MariaDB: users, branches, stock <-- models.py --+
 - Python 3.12 or newer
 - MySQL 8.0.16+ or MariaDB 10.2+ (older versions silently ignore the CHECK
   constraints that stop stock going negative)
-- `product_mcp_server` importable from Python (see [PYTHONPATH](#pythonpath))
-- Debian/Ubuntu only: `mysqlclient` compiles on install, so first run
-  `sudo apt install build-essential python3-dev default-libmysqlclient-dev pkg-config`
+- The External Product API, at `PRODUCT_API_URL` (default `http://localhost:5001`).
+  Without it, stock still works but product names are missing
 
 ## Quick start
 
@@ -36,13 +34,17 @@ source ../../.venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**2. Create `.env`** next to `setup.py` (never commit it):
+**2. Create `.env`** in the project root, two folders up from here (never commit
+it). The code finds it by searching upward from this folder, so there is
+nothing to configure:
 
 ```
-DATABASE_URL=mysql+mysqldb://USER:PASSWORD@localhost:3306/hbntory
+DATABASE_URL=mysql+pymysql://USER:PASSWORD@127.0.0.1:3306/hbntory
 JWT_SECRET=<long random string>
+PRODUCT_API_URL=http://localhost:5001
 ```
 
+Use `127.0.0.1` rather than `localhost` so the connection goes over TCP.
 Generate the secret with `python3 -c "import secrets; print(secrets.token_hex(32))"`.
 If the database password contains `@`, `/` or `#`, URL-encode it (`@` becomes `%40`).
 The MySQL user needs permission to create databases, because setup creates
@@ -72,29 +74,18 @@ The API is at `http://127.0.0.1:8000`. Interactive docs are at `/docs`: click
 ./smoke_test.sh
 ```
 
-## PYTHONPATH
-
-`api_funcs.py` imports `product_mcp_server`, which sits outside this folder, so
-its parent directory must be on `PYTHONPATH`.
-
-- `run.sh` already sets it to `$HOME/HB-Invtory_Project`. Edit that line if the
-  project lives somewhere else.
-- `setup.py` does not set it. Run it as
-  `PYTHONPATH="$HOME/HB-Invtory_Project" python3 setup.py`, or export the
-  variable in your shell once.
-
-`ModuleNotFoundError: No module named 'product_mcp_server'` means this is not set.
-
 ## Configuration
 
 | Variable | Used by | Purpose |
 |---|---|---|
 | `DATABASE_URL` | setup, API | SQLAlchemy URL of the database (required) |
 | `JWT_SECRET` | API | Signs login tokens (required) |
+| `PRODUCT_API_URL` | setup, API | Base URL of the Product API, default `http://localhost:5001` |
 | `ADMIN_PASSWORD` | setup | Admin password; skips the prompt (optional) |
 | `ADMIN_USERNAME` | setup, smoke test | Admin account name, default `admin` |
 | `PORT` | run.sh | API port, default `8000` |
 | `BASE` | smoke test | API URL to test, default `http://127.0.0.1:8000` |
+| `SMOKE_USER` | smoke test | Name of the reusable test user, default `smoke_user` |
 
 Variables already set in your shell take priority over `.env`.
 
@@ -191,9 +182,11 @@ credentials, stock changes and limits, user creation rules, branch scoping,
 and deactivating, moving and reactivating users.
 
 It needs `curl` and `python3`, and it finds the first two branches itself. It
-changes one stock value and restores it. Each run creates a `smoke_*` user and
-leaves it deactivated; remove them with
-`DELETE FROM users WHERE name LIKE 'smoke\_%';`.
+changes one stock value and restores it. It uses one fixed test user,
+`smoke_user` (set `SMOKE_USER` to rename it): the first run creates it, later
+runs reset it to the first branch, active, with a new random password, and every
+run leaves it deactivated. To remove it:
+`DELETE FROM users WHERE name = 'smoke_user';`.
 
 ## Security notes
 
@@ -222,17 +215,18 @@ backoffice/DB/
   run.sh            start the API
   smoke_test.sh     end-to-end checks with curl
   requirements.txt  dependencies
-  .env              local secrets (not committed)
 ```
+
+Local secrets live in `.env` in the project root (not committed).
 
 ## Troubleshooting
 
 | Message | Cause and fix |
 |---|---|
-| `DATABASE_URL is not set` | `.env` is missing, misnamed, or not next to `setup.py`. Check with `ls -a` |
+| `DATABASE_URL is not set` | `.env` is missing, misnamed, or not in the project root (two folders up). Check with `ls -a ../..` |
 | `Unknown database 'hbntory'` | Run `python3 setup.py` before starting the API |
 | `Access denied` while creating the database | Grant your MySQL user rights: `GRANT ALL ON hbntory.* TO 'user'@'localhost';` (as root) |
-| `No module named 'product_mcp_server'` | Set `PYTHONPATH`, see above |
+| Every product shows `(removed from catalog)` | The Product API is unreachable. Start it and check `PRODUCT_API_URL` |
 | Smoke test: `Branch N has no stock rows` | Run `python3 setup.py` again |
 | Smoke test: `command not found` on lines like `BASE = ...` | An editor formatter rewrote the script as Python. Restore the file and turn off format-on-save for shell scripts |
 

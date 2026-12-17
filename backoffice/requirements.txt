@@ -1,7 +1,0 @@
-sqlalchemy
-uvicorn
-mysqlclient
-requests
-argon2-cffi
-fastapi
-python-dotenv

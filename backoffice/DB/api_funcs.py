@@ -1,4 +1,3 @@
-"""The only module that talks to the product API (names live there)."""
 import logging
 import os
 import time
@@ -6,28 +5,44 @@ import time
 import requests
 from dotenv import load_dotenv
 from sqlalchemy import select
-from product_mcp_server.server.server import list_products
 
 from models import Branch, StockItem
 
 load_dotenv()
 
-API_URL = os.environ.get("PRODUCT_API_URL",
-                         "http://localhost:5001/api/v1/products")
+API_URL = os.environ.get(
+    "PRODUCT_API_URL",
+    "http://localhost:5001").rstrip("/")
+TIMEOUT = 5
+PAGE_SIZE = 100
 CACHE_TTL = 300  # seconds
 ERRORS = (requests.RequestException, ValueError, KeyError)
 log = logging.getLogger(__name__)
 _cache = {"data": None, "ts": 0.0}
 
 
+def fetch_products():
+    products = []
+    offset = 0
+    while True:
+        response = requests.get(
+            f"{API_URL}/api/v1/products",
+            params={"limit": PAGE_SIZE, "offset": offset},
+            timeout=TIMEOUT)
+        response.raise_for_status()
+        data = response.json()
+        batch = data["results"]
+        products.extend(batch)
+        offset += len(batch)
+        if not batch or offset >= data.get("count", offset):
+            return products
+
+
 def get_products_json():
-    """Product list, cached. Raises only if the source fails and nothing is cached."""
+    """Product list, cached"""
     if _cache["data"] is None or time.time() - _cache["ts"] > CACHE_TTL:
         try:
-            result = list_products()
-            if "products" not in result:
-                raise RuntimeError(result)
-            _cache["data"] = result["products"]
+            _cache["data"] = fetch_products()
         except Exception as exc:
             if _cache["data"] is None:
                 raise
@@ -37,7 +52,6 @@ def get_products_json():
 
 
 def create_prod_id_list():
-    """{prod_id: name}, or {} if the API is unreachable."""
     try:
         return {p["id"]: p["name"] for p in get_products_json()}
     except ERRORS as exc:
@@ -46,10 +60,7 @@ def create_prod_id_list():
 
 
 def sync_products(session, prod_ids=None, initial_stock=lambda: 0):
-    """Add a stock row for every (branch, product) pair that lacks one.
 
-    Existing rows are never touched. The caller commits. Returns rows added.
-    """
     if prod_ids is None:
         prod_ids = [p["id"] for p in get_products_json()]
     have = {(r.branch_id, r.prod_id) for r in session.execute(
