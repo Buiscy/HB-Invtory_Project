@@ -140,8 +140,7 @@ docker compose up --build
 ```
 
 ```bash
-# AI Query Service (virtual environment active)
-source .venv/bin/activate
+# AI Query Service
 python product_mcp_server/ai_service/app.py
 ```
 
