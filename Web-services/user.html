@@ -67,43 +67,49 @@
         </div>
 
         <hr>
+        <div class="stock_tools">
+            <section class="stock_card">
+                
+                <h3>Check Product Stock</h3>
 
-        <section>
-            <h3>Check Product Stock</h3>
+                <form id="Check_stock">
+                    <div class="form_field">
+                        <label for="check_product">Select Product:</label>
+                        <select id="check_product" required>
+                            <option value="" disabled selected>Select product</option>
+                        </select>
+                    </div>
 
-            <form id="Check_stock">
-                <label for="check_product">Select Product:</label>
-                <select id="check_product" required>
-                    <option value="" disabled selected>Select product</option>
-                </select>
+                    <button type="submit">Check Stock</button>
+                </form>
 
-                <button type="submit">Check Stock</button>
-            </form>
+                <p id="stock_result"></p>
+                
+            </section>
 
-            <p id="stock_result"></p>
-        </section>
+            <section class="stock_card">
+                <h3>Manage Product Stock</h3>
 
-        <hr>
+                <form id="adjust_stock">
+                    <div class="form_field">
+                        <label for="adjust_product">Select Product:</label>
+                        <select id="adjust_product" required>
+                            <option value="" disabled selected>Select product</option>
+                        </select>
+                    </div>
+                    <div class="form_field">
+                        <label for="stock_quantity">Quantity:</label>
+                        <input type="number" id="stock_quantity"
+                            min="1" step="1" required>
+                    </div>
 
-        <section>
-            <h3>Manage Product Stock</h3>
+                    <button type="submit" value="add">Add Stock</button>
+                    <button type="submit" value="remove" class="additional_action">Remove Stock</button>
+                </form>
 
-            <form id="adjust_stock">
-                <label for="adjust_product">Select Product:</label>
-                <select id="adjust_product" required>
-                    <option value="" disabled selected>Select product</option>
-                </select>
-
-                <label for="stock_quantity">Quantity:</label>
-                <input type="number" id="stock_quantity"
-                    min="1" step="1" required>
-
-                <button type="submit" value="add">Add Stock</button>
-                <button type="submit" value="remove" class="additional_action">Remove Stock</button>
-            </form>
-
-            <p id="adjust_result"></p>
-        </section>
+                <p id="adjust_result"></p>
+            </section>
+        </div>
     </main>
 
         <hr>

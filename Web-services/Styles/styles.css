@@ -379,6 +379,9 @@ template {
     --gradient-two: #2a328a;
     --gradient-three: #4628ce;
 
+    --input-background: #e9e4e4;
+    --table_stripe:#cafcf3; 
+
     --text_weight_regular: 400;
     --text_weight_medium: 500;
     --text_weight_semibold: 600;
@@ -504,6 +507,14 @@ button:active {
   
 }
 
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 4px solid var(--text-color-black);
+  outline-offset: 3px;
+
+}
+
 .chat_history {
   background-color: var(--chat-background-color);
   padding: 16px;
@@ -550,6 +561,7 @@ align-self: flex-start;
   margin: 16px;
   border-radius: 16px;
   background-color: var(--table-background-color);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
 }
 
 .Table {
@@ -557,7 +569,18 @@ align-self: flex-start;
   border-spacing: 0;
   color: var(--text-color-black);
   font-weight: var(--text_weight_semibold);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+.Table tbody tr:nth-child(even) {
+  background-color:var(--table_stripe)
+}
+.Table tbody tr:hover {
+    background-color: var(--backdrop-color);
+}
+.Table caption {
+    font-size: 1.25rem;
+    font-weight: var(--text_weight_bold);
+    color: var(--gradient-one);
+    padding: 12px 16px;
 }
 .table-col-headings th {
   position: sticky;
@@ -583,7 +606,9 @@ align-self: flex-start;
   padding: 16px;
 }
 
-.account_card {
+.admin_card,
+.account_card,
+.stock_card {
   background-color: var(--color_third);
   border-radius: 12px;
   padding: 16px;
@@ -600,4 +625,54 @@ align-self: flex-start;
   font-weight: var(--text_weight_semibold);
   color: var(--color_first);
   margin: 4px 0;
+}
+
+.stock_tools {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 16px;
+  padding: 16px;
+}
+
+.admin_tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px;
+}
+
+.form_field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+#creation,
+#Check_stock,
+#adjust_stock {
+  display: grid;
+  gap: 12px;
+}
+#adjust_stock {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#creation {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+select {
+  background-color: var(--input-background);
+  color: var(--chat-color-ai);
+  padding: 9px 12px;
+  border: 1px solid var(--color_first_off);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  min-height: 40px;
+  box-sizing: border-box;
 }
