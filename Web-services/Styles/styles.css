@@ -357,9 +357,10 @@ template {
 
 
 :root {
-    --color_first: #1E5285;
-    --color_second: #485FAB;
-    --color_third: #353D9C;
+    --color_first: #042938;
+    --color_second: #F5A313;
+    --color_second_off: #b6780d;
+    --color_third: #F4F6F8;
     --color_heading_text: #218BB5;
     --backdrop-color: #D5E0E3;
     --button-color: #9BBFEB;
@@ -367,29 +368,91 @@ template {
     --chat-color-human:#215bfa;
     --chat-color-ai:#0e1936;
     --chat-text-color-ai:#ffffff;
-    --chat-text-color-human:#000000;
+    --chat-text-color-human:#d1e2fa;
+    --text-color-white: #ffffff; 
+    --text-color-black: #000;
+    --table-headings-color:#0e1936;
+    --table-background-color:#ffffff;
 
+    --gradient-one: #1D3859;
+    --gradient-two: #2a328a;
+    --gradient-three: #4628ce;
 
+    --text_weight_regular: 400;
+    --text_weight_medium: 500;
+    --text_weight_semibold: 600;
     --text_weight_bold: 700;
+    --font_family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    --font_family_title: "Times New Roman", Georgia, system-ui, Arial, sans-serif;
     
 }
 
 html {
     scroll-behavior: smooth;
-    font-size: 150%;
-    background: linear-gradient(var(--color_first) 20%, var(--color_second) 80%, var(--color_third) 100%);
+    font-size: 100%;
+    font-family: var(--font_family);
+    line-height: 1.5;
+    background: linear-gradient(var(--gradient-one) 20%, var(--gradient-two) 70%, var(--gradient-three) 100%);
 }
-
+.Site_header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 12px;
+  background-color: var(--gradient-one);
+}
+.hero_image {
+  width: 120px;
+  height: auto;
+  flex-shrink: 0;
+}
 .over-heading {
     text-align: center;
-    text-decoration: underline;
-    font-weight: var(--text_weight_bold);
-    color: var(--color_heading_text);
+}
+.over-heading h1 {
+  margin: 0;
+}
+.over-heading p {
+  margin: 2px 0 0;
+  font-size: 0.975rem;
+  font-weight: var(--text_weight_semibold);
+  color: var(--color_third);
+}
+.header_divider {
+  display: block;
+  padding: 0px;
+  height: 4px;
+  width: 320px;
+  border-radius: 120px;
+  border: none;
+  margin: 8px auto;
+  background-color: var(--color_second_off);
+}
+hr {
+  display: none;
+  padding: 16px;
+}
+
+h1 {
+  font-size: 2rem;
+  font-family: var(--font_family_title);
+  font-weight: var(--text_weight_bold);
+  color: var(--color_second);
+}
+h2 {
+  font-size: 1.5rem;
+  font-family: var(--font_family_title);
+  font-weight: var(--text_weight_semibold);
+}
+h3 {
+  font-size: 1.125rem;
+  font-weight: var(--text_weight_semibold);
 }
 
 body {
     background-color: var(--backdrop-color);
-    width: 80%;
+    width: 95%;
     margin: 0 auto;
     min-height: 100vh;
     text-align: center;
@@ -402,6 +465,8 @@ th, td {
     padding: 16px 32px;
     text-align: left;
 }
+
+
 
 .direct_to_front {
 
@@ -456,6 +521,8 @@ a:visited {
   flex-shrink: 0;
   overflow-wrap: anywhere;
   box-sizing: border-box;
+  white-space: pre-wrap;
+  line-height: 1.4;
 
 }
 
@@ -469,4 +536,62 @@ align-self: flex-end;
 background-color: var(--chat-color-ai);
 color: var(--chat-text-color-ai);
 align-self: flex-start;
+}
+
+.Table_scroll {
+  max-height: 40vh;
+  overflow: auto;
+  margin: 16px;
+  border-radius: 16px;
+  background-color: var(--table-background-color);
+}
+
+.Table {
+  width: 100%;
+  border-spacing: 0;
+  color: var(--text-color-black);
+  font-weight: var(--text_weight_semibold);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+.table-col-headings th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--text-color-white);
+  background-color: var(--table-headings-color);
+}
+
+.Table_toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin: 16px;
+    flex-wrap: wrap;
+}
+
+.User_container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 16px;
+}
+
+.account_card {
+  background-color: var(--color_third);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.account_lable {
+  font-weight: var(--text_weight_semibold);
+  color: var(--color_second_off);
+  font-size: 1.25rem;
+  margin: 8px;
+}
+.account_data {
+  font-size: 1.5rem;
+  font-weight: var(--text_weight_semibold);
+  color: var(--color_first);
+  margin: 4px 0;
 }

@@ -7,52 +7,62 @@
         <title>admin - HBntory</title>
         <meta name="description" content="HBntory is a digital stock platform">
         <link rel="stylesheet" href="Styles/styles.css">
-        <link rel="icon" type="image/x-icon" href="Styles/favicon.ico">
-        <link rel="icon" type="image/png" href="Styles/favicon.png">
+        <link rel="icon" type="image/x-icon" href="Styles/Images/HB-favicon.ico">
+        <link rel="icon" type="image/png" href="Styles/Images/HB-favicon.png">
         <script src="Scripts/Admin.js" defer></script>
         <script src="Scripts/Visuals.js" defer></script>
     </head>
 
     <body>
-        <header>
+        <header class="Site_header">
+            <img src="Styles/Images/HB logo-bluebg.png" alt="MAM Inventory management platform logo" class="hero_image">
             <div class="over-heading">
                 <h1>HBntory Admin Panel</h1>
-                <p>Internal Inventory Management system</p>
+                <hr class="header_divider">
+                <p>Internal Personal Management system</p>
             </div>
         </header>
 
-
         <hr>
 
-
         <main>
-            <table>
-                <caption>
-                    <div class="Table-header">
-                        Registered Users
-                    </div>
-                </caption>
+            <div class="Table_toolbar">
+                <label for="table_search">Search:</label>
+                <input type="search"
+                id="table_search"
+                class="table_search"
+                data-table="user_table"
+                placeholder="Search table...">
+            </div>
+            <div class="Table_scroll">
+                <table class="Table">
+                    <caption>
+                        <div class="Table-header">
+                            Registered Users
+                        </div>
+                    </caption>
 
-                <thead class="table-col-headings">
-                     <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">Username</th>
-                        <th scope="col">Role</th>
-                        <th scope="col">Branch</th>
-                        <th scope="col">Status</th>
-                    </tr>
-                </thead>
-                <tbody id="user_table">
-                    <tr>
-                        <th scope="row">1</th>
-                        <td>Test</td>
-                        <td>Test</td>
-                        <td>Test</td>
-                        <td>Test</td>
-                    </tr>
-                </tbody>
+                    <thead class="table-col-headings">
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Username</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Branch</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user_table">
+                        <tr>
+                            <th scope="row">1</th>
+                            <td>Test</td>
+                            <td>Test</td>
+                            <td>Test</td>
+                            <td>Test</td>
+                        </tr>
+                    </tbody>
 
-            </table>
+                </table>
+            </div>
 
 
             <hr>
