@@ -5,9 +5,9 @@
 #   ADMIN_PASSWORD=... ./smoke_test.sh
 #   BASE=http://host:8000 ./smoke_test.sh
 # Needs two branches with stock rows (setup.py creates them). One stock value is
-# changed during the run and restored at the end. Each run creates one
-# 'smoke_*' user and deactivates it; delete the leftovers with:
-#   DELETE FROM users WHERE name LIKE 'smoke\_%';
+# changed during the run and restored at the end. It uses one fixed test user,
+# 'smoke_user' (SMOKE_USER=name to change it): created on the first run, reset
+# (first branch, active, new random password) on later runs, and left deactivated.
 
 BASE=${BASE:-http://127.0.0.1:8000}
 ADMIN_USER=${ADMIN_USERNAME:-admin}
@@ -105,17 +105,24 @@ check "adjust on a missing item" 404 -X POST "${A[@]}" "${JSON[@]}" "$BASE/stock
     -d '{"delta": 1}'
 
 echo; echo "== Creating users (admin) =="
-NAME="smoke_$RANDOM"
+NAME=${SMOKE_USER:-smoke_user}
 PW=$(python3 -c "import secrets;print(secrets.token_urlsafe(12))")
+check "GET /users (look for $NAME)" 200 "${A[@]}" "$BASE/users"
+NEW_ID=$(json "next((u['id'] for u in d if u['name']=='$NAME'), '')")
 check "common user without a branch is refused" 422 -X POST "${A[@]}" "${JSON[@]}" "$BASE/users" \
     -d "{\"name\":\"$NAME\",\"password\":\"$PW\"}"
 check "unknown branch is refused" 422 -X POST "${A[@]}" "${JSON[@]}" "$BASE/users" \
     -d "{\"name\":\"$NAME\",\"password\":\"$PW\",\"branch_id\":99999}"
 check "password too short is refused" 422 -X POST "${A[@]}" "${JSON[@]}" "$BASE/users" \
     -d "{\"name\":\"$NAME\",\"password\":\"short\",\"branch_id\":$BR1}"
-check "create common user in the first branch" 201 -X POST "${A[@]}" "${JSON[@]}" "$BASE/users" \
-    -d "{\"name\":\"$NAME\",\"password\":\"$PW\",\"branch_id\":$BR1}"
-NEW_ID=$(json "d['id']")
+if [ -z "$NEW_ID" ]; then
+    check "create common user in the first branch" 201 -X POST "${A[@]}" "${JSON[@]}" "$BASE/users" \
+        -d "{\"name\":\"$NAME\",\"password\":\"$PW\",\"branch_id\":$BR1}"
+    NEW_ID=$(json "d['id']")
+else
+    check "reset existing $NAME (first branch, active, new password)" 200 -X PATCH "${A[@]}" "${JSON[@]}" \
+        "$BASE/users/$NEW_ID" -d "{\"status\":\"active\",\"branch_id\":$BR1,\"password\":\"$PW\"}"
+fi
 check "duplicate user is refused" 409 -X POST "${A[@]}" "${JSON[@]}" "$BASE/users" \
     -d "{\"name\":\"$NAME\",\"password\":\"$PW\",\"branch_id\":$BR1}"
 
