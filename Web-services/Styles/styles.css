@@ -358,6 +358,7 @@ template {
 
 :root {
     --color_first: #042938;
+    --color_first_off: #021020;
     --color_second: #F5A313;
     --color_second_off: #b6780d;
     --color_third: #F4F6F8;
@@ -467,36 +468,41 @@ th, td {
 }
 
 
+button {
 
-.direct_to_front {
-
-}
-.direct_to_front a,
-.direct_to_back a {
   display: inline-block;
-  background-color: var(--button-color);
-  padding: 8px;
-  border: 32px;
-  border-radius: 12px;
-  text-decoration: none;
-  box-shadow: 2px 4px 6px 2px rgba(0, 0, 0, 0.25),
-          inset 2px 4px 6px -2px rgba(240, 239, 239, 0.822);
+  background-color: var(--gradient-one);
+  color: var(--text-color-white);
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  box-shadow: 2px 4px 6px 2px rgba(0, 0, 0, 0.25);
+  font-weight: var(--text_weight_semibold);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: background-color 150ms ease,
+              transform 100ms ease,
+              box-shadow 100ms ease;
+
+}
+.additional_action {
+  background-color: var(--color_second);
+  color: var(--color_first);
 }
 
-a:visited {
-  color:inherit;
+button:hover {
+  background-color: var(--color_first_off);
 }
-.direct_to_front a:hover,
-.direct_to_back a:hover {
-  text-decoration: underline;
-}
-.direct_to_front a:active,
-.direct_to_back a:active {
-  text-decoration: underline;
-  box-shadow: 2px 4px 6px -2px rgba(0, 0, 0, 0.25),
-          inset 2px 4px 6px -2px rgba(240, 239, 239, 0.822);
+button.additional_action:hover {
+  background-color: var(--color_second_off);
 }
 
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.25);
+  
+}
 
 .chat_history {
   background-color: var(--chat-background-color);
